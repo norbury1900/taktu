@@ -60,10 +60,18 @@
     <string name="chip_custom">自定义</string>
     <string name="save">保存</string>
     <string name="delete">删除任务</string>
-    <string name="preview_line_pre">开始（若已完成则不响）</string>
-    <string name="preview_line_deadline">目标时间</string>
-    <string name="preview_line_post">截止（若仍未完成则再响一次）</string>
+    <string name="preview_line_pre">开始提醒</string>
+    <string name="preview_line_deadline">目标时刻</string>
+    <string name="preview_line_post">截止复查</string>
     <string name="preview_none">两个提醒都关闭了，此时不会有任何响铃</string>
+    <string name="preview_next_fmt">下次 %1$s</string>
+    <string name="preview_finished">已全部结束</string>
+    <string name="preview_no_lunar">未设置农历日期</string>
+    <string name="preview_no_times">未添加时刻</string>
+    <string name="preview_times_fmt">%1$d 个时刻</string>
+    <string name="preview_iv_fmt">每隔 %1$s 响一次，共 %2$d 次</string>
+    <string name="preview_no_bells">不另响铃</string>
+    <string name="iv_step_field">间隔时间</string>
 
     <!-- 小米联动 -->
     <string name="link_title">小米联动</string>

@@ -399,7 +399,14 @@
                     android:textSize="12.5sp"
                     android:visibility="gone" />
 
-                <!-- 间隔循环：开始时刻 → 每隔（滚轮 1 分钟~24 小时）→ 响到 -->
+                <!-- 间隔循环：点「间隔时间」弹滚轮；窗口边界用下方开始 / 截止时间 -->
+                <TextView
+                    style="@style/FieldLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:text="@string/iv_step_field" />
+
                 <LinearLayout
                     android:id="@+id/rowInterval"
                     android:layout_width="match_parent"
@@ -407,11 +414,10 @@
                     android:layout_marginTop="10dp"
                     android:orientation="horizontal">
 
-                    <!-- v3.34.89：三个参数 chip 收进弹窗，这里只留一颗摘要钮 -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnIvConfig"
                         style="@style/Chip"
-                        android:text="08:00 · 每 60 分 · 至 22:00" />
+                        android:text="每 60 分" />
                 </LinearLayout>
 
                 <!--
@@ -539,16 +545,15 @@
                     android:layout_marginTop="20dp"
                     android:text="@string/f_preview" />
 
-                <TextView
-                    android:id="@+id/tvPreview"
+                <!-- v3.34.149：预览改逐行排版（时间左 / 说明右），不再一坨文字 -->
+                <LinearLayout
+                    android:id="@+id/llPreview"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:background="@drawable/bg_note"
-                    android:lineSpacingMultiplier="1.7"
-                    android:padding="16dp"
-                    android:textAppearance="@style/Text.Taktu.Meta"
-                    android:textColor="?attr/colorOnSecondaryContainer" />
+                    android:orientation="vertical"
+                    android:padding="16dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

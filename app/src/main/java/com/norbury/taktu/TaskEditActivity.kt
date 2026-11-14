@@ -967,9 +967,8 @@ class TaskEditActivity : BaseActivity() {
                 ivStart = deadlineMin
                 ivEnd = (deadlineMin + 240).coerceAtMost(1435)
             }
+            // v3.34.149：切模式不再自动弹窗（用户要求），想调间隔自己点「间隔时间」
             renderTimeSection(); renderPreview()
-            // v3.34.89：切到间隔循环就直接弹参数窗，不用再找按钮
-            openIntervalConfig()
         }
         findViewById<MaterialButton>(R.id.btnIvConfig).setOnClickListener {
             openIntervalConfig()
@@ -1039,79 +1038,109 @@ class TaskEditActivity : BaseActivity() {
             setOnClickListener { onClick() }
         }
 
-    /** 实时预览提醒时间点，让「时刻 / 开始 / 复查」的关系一眼看懂 */
+    /** 实时预览提醒时间点：逐行排版（时间在左 / 说明在右），替代以前的一坨文字 */
     private fun renderPreview() {
-        val sb = StringBuilder()
-        if (effectiveRepeatMode() == RepeatRule.TYPE_DATE && startDate.isNotBlank()) {
-            val next = nextDueKey()
-            sb.append(if (next != null) "· 下次 $next\n" else "· 已全部结束\n")
+        val box = findViewById<LinearLayout>(R.id.llPreview)
+        box.removeAllViews()
+
+        val nextKey: String? = when (effectiveRepeatMode()) {
+            RepeatRule.TYPE_DATE ->
+                if (startDate.isNotBlank()) nextDueKey() else null
+            RepeatRule.TYPE_LUNAR -> nextLunarDueKey()
+            else -> null
         }
-        if (effectiveRepeatMode() == RepeatRule.TYPE_LUNAR) {
-            val next = nextLunarDueKey()
-            sb.append(if (next != null) "· 下次 $next\n" else "· 未设置农历日期\n")
+        when {
+            effectiveRepeatMode() == RepeatRule.TYPE_LUNAR && nextKey == null ->
+                box.addView(previewNote(getString(R.string.preview_no_lunar)))
+            nextKey != null ->
+                box.addView(previewNote(getString(R.string.preview_next_fmt, nextKey)))
+            effectiveRepeatMode() == RepeatRule.TYPE_DATE && startDate.isNotBlank() ->
+                box.addView(previewNote(getString(R.string.preview_finished)))
         }
+
         if (timeSpecActive) {
             val times = if (timeMode == TIME_FIXED) fixedTimes.sorted()
             else TimeSpec.timesOfDay(TimeSpec.encodeInterval(ivStart, ivStep, ivEnd))
-            if (times.isEmpty()) {
-                sb.append("· 未添加时刻（点「＋ 添加」）\n")
-            } else if (times.size == 1) {
-                // v3.34.146：单时刻也走逐时刻模板，预览同样读逐时刻偏移（可能被单独改过）
-                val d = times.first()
-                val pre = TimeOffsets.preOf(timeOffsets, d, preOffset)
-                val post = TimeOffsets.postOf(timeOffsets, d, postOffset)
-                sb.append("· ").append(Task.formatMin(d)).append(' ')
-                    .append(getString(R.string.preview_line_deadline)).append('\n')
-                if (pre >= 0) {
-                    sb.append("· ").append(Task.formatMin(d - pre)).append(' ')
-                        .append(getString(R.string.preview_line_pre)).append('\n')
+            when {
+                times.isEmpty() ->
+                    box.addView(previewNote(getString(R.string.preview_no_times)))
+                timeMode == TIME_INTERVAL -> {
+                    box.addView(previewNote(
+                        getString(R.string.preview_iv_fmt, IntervalSheet.label(ivStep), times.size)
+                    ))
+                    box.addView(previewRow(Task.formatMin(ivStart), getString(R.string.preview_line_deadline)))
+                    box.addView(previewRow(Task.formatMin(ivEnd), getString(R.string.preview_line_deadline)))
                 }
-                if (post >= 0) {
-                    sb.append("· ").append(Task.formatMin(d + post)).append(' ')
-                        .append(getString(R.string.preview_line_post)).append('\n')
+                else -> {
+                    if (times.size > 1) {
+                        box.addView(previewNote(getString(R.string.preview_times_fmt, times.size)))
+                    }
+                    times.take(8).forEach { t ->
+                        val pre = TimeOffsets.preOf(timeOffsets, t, preOffset)
+                        val post = TimeOffsets.postOf(timeOffsets, t, postOffset)
+                        val label = when {
+                            pre >= 0 && post >= 0 ->
+                                "${Task.formatMin(t - pre)} · ${Task.formatMin(t + post)}"
+                            pre >= 0 -> "${Task.formatMin(t - pre)} ·"
+                            post >= 0 -> "· ${Task.formatMin(t + post)}"
+                            else -> getString(R.string.preview_no_bells)
+                        }
+                        box.addView(previewRow(Task.formatMin(t), label))
+                    }
+                    if (times.size > 8) box.addView(previewNote("…"))
                 }
-                if (pre < 0 && post < 0) {
-                    sb.append(getString(R.string.preview_none)).append('\n')
-                }
-            } else {
-                val shown = times.take(5).joinToString("、") { Task.formatMin(it) }
-                val more = if (times.size > 5) " 等 ${times.size} 个" else ""
-                sb.append("· ").append(times.size).append(" 个时刻：").append(shown).append(more).append('\n')
-                // v3.34.21：每个时刻列出**自己**的开始 / 复查（多对多，不再是统一偏移）
-                times.take(8).forEach { t ->
-                    val pre = TimeOffsets.preOf(timeOffsets, t, preOffset)
-                    val post = TimeOffsets.postOf(timeOffsets, t, postOffset)
-                    sb.append("  · ").append(Task.formatMin(t))
-                    if (pre >= 0) sb.append("  始 ").append(Task.formatMin(t - pre))
-                    if (post >= 0) sb.append("  止 ").append(Task.formatMin(t + post))
-                    if (pre < 0 && post < 0) sb.append("  ").append(getString(R.string.preview_none))
-                    sb.append('\n')
-                }
-                if (times.size > 8) sb.append("  · …\n")
             }
         } else {
             val dl = anchorMin
             if (preOffset >= 0) {
-                sb.append("· ").append(Task.formatMin(dl - preOffset))
-                    .append("  ").append(getString(R.string.preview_line_pre)).append('\n')
+                box.addView(previewRow(Task.formatMin(dl - preOffset), getString(R.string.preview_line_pre)))
             }
-            sb.append("· ").append(Task.formatMin(dl))
-                .append("  ").append(getString(R.string.preview_line_deadline))
+            box.addView(previewRow(Task.formatMin(dl), getString(R.string.preview_line_deadline)))
             if (postOffset >= 0) {
-                sb.append('\n').append("· ").append(Task.formatMin(dl + postOffset))
-                    .append("  ").append(getString(R.string.preview_line_post))
+                box.addView(previewRow(Task.formatMin(dl + postOffset), getString(R.string.preview_line_post)))
             }
             if (preOffset < 0 && postOffset < 0) {
-                sb.append('\n').append(getString(R.string.preview_none))
+                box.addView(previewNote(getString(R.string.preview_none)))
             }
             // 工作日任务不会落在休息日，别把这条无关的提醒也列进预览
             if (restDayDeadlineMin >= 0 && repeatMask != RepeatRule.WEEKDAYS) {
-                sb.append('\n').append("· ").append(getString(R.string.preview_rest_day_prefix))
-                    .append(' ').append(Task.formatMin(restDayDeadlineMin))
-                    .append("  ").append(getString(R.string.preview_line_deadline))
+                box.addView(previewRow(
+                    Task.formatMin(restDayDeadlineMin),
+                    getString(R.string.preview_rest_day_prefix)
+                ))
             }
         }
-        findViewById<TextView>(R.id.tvPreview).text = sb.toString()
+    }
+
+    /** 预览行：时间在左，说明在右（灰） */
+    private fun previewRow(time: String, label: String): LinearLayout {
+        val d = resources.displayMetrics.density
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(0, (5 * d).toInt(), 0, (5 * d).toInt())
+            addView(TextView(this@TaskEditActivity).apply {
+                text = time
+                textSize = 14f
+                setTextColor(ContextCompat.getColor(this@TaskEditActivity, R.color.app_text))
+            })
+            addView(TextView(this@TaskEditActivity).apply {
+                text = label
+                textSize = 12f
+                gravity = android.view.Gravity.END
+                setTextColor(ContextCompat.getColor(this@TaskEditActivity, R.color.app_text_sub))
+            }, LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
+            ).apply { marginStart = (12 * d).toInt() })
+        }
+    }
+
+    /** 预览里的整行说明（灰色小字） */
+    private fun previewNote(msg: String): TextView = TextView(this).apply {
+        text = msg
+        textSize = 12f
+        setTextColor(ContextCompat.getColor(this@TaskEditActivity, R.color.app_text_sub))
+        setPadding(0, (5 * resources.displayMetrics.density).toInt(), 0, 0)
     }
 
     /* ---------------- 交互 ---------------- */
