@@ -46,9 +46,10 @@ object Ui {
     }
 
     /**
-     * 底部悬浮导航项（v3.34.74：选中 = 红实心圆 + 白图标，用户定稿）：
-     * 纯图标，44dp 圆位，未选中 = 透明底 + 暖灰图标。
-     * 圆底画在 44dp 的 ImageView 上，外层是 weight 平分的点击热区（全宽可点）。
+     * 底部悬浮导航项（v3.34.156 重做选中态）：
+     * 选中 = 整段圆角高亮（bg_tab_segment，50dp 高、25dp 圆角、上下缩进 4dp），
+     * 不再是浮在胶囊里的小圆 —— 端部页签的高亮弧线与胶囊封口的弧线近乎同心，
+     * 弧度协调；未选中 = 透明底 + 暖灰图标。外层 weight 平分的点击热区不变。
      */
     fun navTab(item: View, selected: Boolean) {
         if (item !is ViewGroup) return
@@ -61,11 +62,12 @@ object Ui {
             }
         }
         icon ?: return
-        icon.background = if (selected) {
-            ContextCompat.getDrawable(item.context, R.drawable.bg_circle_accent)
+        item.background = if (selected) {
+            ContextCompat.getDrawable(item.context, R.drawable.bg_tab_segment)
         } else {
             null
         }
+        icon.background = null
         icon.imageTintList = ColorStateList.valueOf(
             ContextCompat.getColor(
                 item.context,

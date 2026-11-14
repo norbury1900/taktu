@@ -28,7 +28,7 @@
 
         <View
             android:id="@+id/barPriority"
-            android:layout_width="3dp"
+            android:layout_width="6dp"
             android:layout_height="match_parent"
             android:visibility="gone" />
 

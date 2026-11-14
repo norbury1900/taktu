@@ -165,7 +165,7 @@ class MainActivity : BaseActivity() {
                     eightbitlab.com.blurview.RenderScriptBlur(this)
             )
                 .setFrameClearDrawable(window.decorView.background)
-                .setBlurRadius(18f)
+                .setBlurRadius(24f)
                 .setBlurAutoUpdate(true)
             // v3.34.74：磨砂画布默认是方的，圆角外会露出方形尖角 —— 按 outline 裁掉
             v.clipToOutline = true

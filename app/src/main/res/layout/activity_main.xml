@@ -45,11 +45,11 @@
         <!-- 历史页多选删除的管理入口（v3.34.144 文字改图标）：只在历史页出现，点它进 / 出多选 -->
         <ImageButton
             android:id="@+id/btnManage"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/btn_manage"
-            android:padding="13dp"
+            android:padding="11dp"
             android:src="@drawable/ic_edit"
             android:visibility="gone"
             app:tint="@color/accent" />
