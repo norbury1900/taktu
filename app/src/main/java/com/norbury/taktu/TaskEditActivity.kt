@@ -433,19 +433,23 @@ class TaskEditActivity : BaseActivity() {
             postOffset < 0 -> getString(R.string.chip_off)
             else -> Task.formatMin(anchorMin + postOffset)
         }
-        // v3.34.145：多固定时刻时隐藏全局开始/截止（用户要求「取消孤立的输入框」）——
-        // 开始/截止直接绑定在每个目标时刻上（逐时刻行），未单独改的套全局默认值
-        val perTime = perTimeRowsVisible(editingTimes())
+        // v3.34.146：全局开始/截止只作兜底 —— 仅旧单时刻任务（未启用时刻表）和
+        // 固定时刻超上限时出现；固定时刻一律逐时刻绑定，间隔循环只调间隔配置
+        val showGlobal = !timeSpecActive ||
+            (timeMode == TIME_FIXED && editingTimes().size > TimeOffsets.MAX_ENTRIES)
         listOf(R.id.lblPre, R.id.rowPre, R.id.lblPost, R.id.rowPost).forEach {
-            findViewById<View>(it).visibility = if (perTime) View.GONE else View.VISIBLE
+            findViewById<View>(it).visibility =
+                if (showGlobal) View.VISIBLE else View.GONE
         }
         renderTimeOffsetRows()
     }
 
-    /** 逐时刻行可见条件：固定时刻模式且多时刻、数量可控（v3.34.89） */
+    /**
+     * 逐时刻行可见条件（v3.34.146 起单固定时刻也用它，不再两套模板）：
+     * 启用时刻表的固定时刻模式且数量可控；间隔循环滚出的时刻不逐条列。
+     */
     private fun perTimeRowsVisible(times: List<Int>): Boolean =
-        timeSpecActive && timeMode == TIME_FIXED &&
-            times.size > 1 && times.size <= TimeOffsets.MAX_ENTRIES
+        timeSpecActive && timeMode == TIME_FIXED && times.size <= TimeOffsets.MAX_ENTRIES
 
     /** 当前时刻表（编辑态）的时刻列表升序 */
     private fun editingTimes(): List<Int> = when {
@@ -463,6 +467,9 @@ class TaskEditActivity : BaseActivity() {
         val show = perTimeRowsVisible(times)
         wrap.visibility = if (show) View.VISIBLE else View.GONE
         if (!show) return
+        // 单时刻没有「回齐」可言，收起这个按钮
+        findViewById<MaterialButton>(R.id.btnApplyAllOffsets).visibility =
+            if (times.size > 1) View.VISIBLE else View.GONE
 
         box.removeAllViews()
         val d = resources.displayMetrics.density
@@ -928,11 +935,20 @@ class TaskEditActivity : BaseActivity() {
         findViewById<MaterialButton>(R.id.btnTimeFixed).setOnClickListener {
             timeMode = TIME_FIXED
             timeSpecActive = true
+            // v3.34.146：从间隔切回来时恢复动态默认（间隔模式强制关掉催促/复查）
+            if (preOffset < 0 && postOffset < 0) {
+                preOffset = ClockOffset.startOffset(deadlineMin, deadlineMin - 60)
+                postOffset = ClockOffset.endOffset(deadlineMin, deadlineMin + 60)
+            }
             renderTimeSection(); renderPreview()
         }
         findViewById<MaterialButton>(R.id.btnTimeInterval).setOnClickListener {
             timeMode = TIME_INTERVAL
             timeSpecActive = true
+            // v3.34.146：间隔循环只响每个目标时刻，催促/复查不再叠加
+            //（否则 08:00~22:00 每 60 分 = 每天多出 30 口钟）
+            preOffset = Task.OFFSET_OFF
+            postOffset = Task.OFFSET_OFF
             renderTimeSection(); renderPreview()
             // v3.34.89：切到间隔循环就直接弹参数窗，不用再找按钮
             openIntervalConfig()
@@ -1023,18 +1039,21 @@ class TaskEditActivity : BaseActivity() {
             if (times.isEmpty()) {
                 sb.append("· 未添加时刻（点「＋ 添加」）\n")
             } else if (times.size == 1) {
+                // v3.34.146：单时刻也走逐时刻模板，预览同样读逐时刻偏移（可能被单独改过）
                 val d = times.first()
+                val pre = TimeOffsets.preOf(timeOffsets, d, preOffset)
+                val post = TimeOffsets.postOf(timeOffsets, d, postOffset)
                 sb.append("· ").append(Task.formatMin(d)).append(' ')
                     .append(getString(R.string.preview_line_deadline)).append('\n')
-                if (preOffset >= 0) {
-                    sb.append("· ").append(Task.formatMin(d - preOffset)).append(' ')
+                if (pre >= 0) {
+                    sb.append("· ").append(Task.formatMin(d - pre)).append(' ')
                         .append(getString(R.string.preview_line_pre)).append('\n')
                 }
-                if (postOffset >= 0) {
-                    sb.append("· ").append(Task.formatMin(d + postOffset)).append(' ')
+                if (post >= 0) {
+                    sb.append("· ").append(Task.formatMin(d + post)).append(' ')
                         .append(getString(R.string.preview_line_post)).append('\n')
                 }
-                if (preOffset < 0 && postOffset < 0) {
+                if (pre < 0 && post < 0) {
                     sb.append(getString(R.string.preview_none)).append('\n')
                 }
             } else {
@@ -1330,7 +1349,9 @@ class TaskEditActivity : BaseActivity() {
         // 时刻表：固定列表或间隔循环，落到 timeSpec；截止同步为首个时刻
         val timeSpec = if (timeSpecActive) {
             val ts = if (timeMode == TIME_FIXED) {
-                TimeSpec.encodeFixed(fixedTimes)
+                // v3.34.146：新建任务没动过时刻区时，用动态默认时刻兜底，
+                // 不再逼用户先点「＋ 添加」才能保存
+                TimeSpec.encodeFixed(fixedTimes.ifEmpty { listOf(deadlineMin) })
             } else {
                 if (ivEnd < ivStart) {
                     toast("「响到」不能早于开始时刻")

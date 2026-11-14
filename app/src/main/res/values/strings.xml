@@ -190,7 +190,7 @@
     <string name="ring_times_todo_fmt">还有 %1$d 个时刻没确认</string>
     <string name="ring_times_header">各个时刻（点一下确认这一次的）</string>
     <!-- 编辑页：逐时刻的开始 / 复查（v3.34.21） -->
-    <string name="f_time_offsets">逐时刻提醒（默认沿用上面的设置）</string>
+    <string name="f_time_offsets">逐时刻提醒（点钟点可单独调整）</string>
     <string name="btn_apply_all_offsets">全部时刻用同一组时间</string>
 
     <!-- 锁屏 / 后台响铃 -->
