@@ -122,7 +122,7 @@ class MainActivity : BaseActivity() {
 
         // 历史页多选删除（v3.34.142）：管理入口在顶栏，操作条浮在导航上方
         adapter.onSelectionChanged = { renderManageBar() }
-        findViewById<TextView>(R.id.btnManage).setOnClickListener { setManage(!manageMode) }
+        findViewById<ImageButton>(R.id.btnManage).setOnClickListener { setManage(!manageMode) }
         findViewById<View>(R.id.btnSelectAll).setOnClickListener { adapter.selectAllVisible() }
         findViewById<View>(R.id.btnDeleteSelected).setOnClickListener { confirmDeleteSelected() }
 
@@ -234,8 +234,8 @@ class MainActivity : BaseActivity() {
         val topMenu = findViewById<View>(R.id.btnMenu)
         topMenu.visibility = View.VISIBLE
         topTitle.visibility = View.VISIBLE
-        // 「管理」入口只在历史页出现（v3.34.142 多选删除）
-        findViewById<TextView>(R.id.btnManage).visibility =
+        // 「管理」入口只在历史页出现（v3.34.142 多选删除；v3.34.144 改图标）
+        findViewById<ImageButton>(R.id.btnManage).visibility =
             if (tab == TAB_HISTORY) View.VISIBLE else View.GONE
         topTitle.text = when (tab) {
             TAB_TODAY -> "Today"
@@ -865,8 +865,10 @@ class MainActivity : BaseActivity() {
     private fun setManage(on: Boolean) {
         manageMode = on
         adapter.setManageMode(on)
-        findViewById<TextView>(R.id.btnManage).text =
-            getString(if (on) R.string.btn_manage_done else R.string.btn_manage)
+        // v3.34.144：管理入口改图标，进多选后变成「完成」的对勾
+        findViewById<ImageButton>(R.id.btnManage).setImageResource(
+            if (on) R.drawable.ic_check else R.drawable.ic_edit
+        )
         renderManageBar()
     }
 
@@ -895,16 +897,28 @@ class MainActivity : BaseActivity() {
 
     private fun deleteSelected(ids: Set<Long>) {
         lifecycleScope.launch {
-            withContext(Dispatchers.IO) {
+            /*
+             * v3.34.144 修「全选后删除没生效」：旧实现按 latestTasks 过滤后再逐条
+             * dao.delete —— 选中的 id 若不在 latestTasks 快照里就被静默跳过，
+             * 且 removeFromCalendar 一抛异常整个协程中断（删除+刷新全没做）。
+             * 现在直接按 id 删任务 + 删完成记录 + 清孤儿记录，日历移除单独容错。
+             */
+            val n = withContext(Dispatchers.IO) {
                 val dao = AppDatabase.get(this@MainActivity).taskDao()
+                dao.deleteByIds(ids.toList())
+                dao.deleteRecordsByTaskIds(ids.toList())
+                dao.deleteOrphanRecords()
                 latestTasks.filter { it.id in ids }.forEach { t ->
-                    dao.delete(t)
-                    MiLinkBridge.removeFromCalendar(this@MainActivity, t.id)
+                    runCatching {
+                        MiLinkBridge.removeFromCalendar(this@MainActivity, t.id)
+                    }
                 }
+                ids.size
             }
             ids.forEach { AlarmScheduler.cancel(this@MainActivity, it) }
             setManage(false)
             loadTasks()
+            toast(getString(R.string.history_deleted_fmt, n))
         }
     }
 

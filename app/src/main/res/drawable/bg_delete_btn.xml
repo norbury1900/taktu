@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v3.34.144：历史多选删除钮，圆角与 barHistoryActions 卡片（20dp）对应 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/accent" />
+    <corners android:radius="20dp" />
+</shape>
