@@ -123,7 +123,7 @@ class MainActivity : BaseActivity() {
         // 历史页多选删除（v3.34.142）：管理入口在顶栏，操作条浮在导航上方
         adapter.onSelectionChanged = { renderManageBar() }
         findViewById<ImageButton>(R.id.btnManage).setOnClickListener { setManage(!manageMode) }
-        findViewById<View>(R.id.btnSelectAll).setOnClickListener { adapter.selectAllVisible() }
+        findViewById<View>(R.id.btnSelectAll).setOnClickListener { tickHaptic(); adapter.selectAllVisible() }
         findViewById<View>(R.id.btnDeleteSelected).setOnClickListener { confirmDeleteSelected() }
 
         findViewById<ImageButton>(R.id.btnNew).setOnClickListener { openEdit(-1L) }
@@ -881,6 +881,7 @@ class MainActivity : BaseActivity() {
     }
 
     private fun confirmDeleteSelected() {
+        tickHaptic()
         val ids = adapter.selectedIds.toSet()
         if (ids.isEmpty()) {
             toast(getString(R.string.history_select_none))
@@ -892,7 +893,7 @@ class MainActivity : BaseActivity() {
             message = getString(R.string.history_delete_msg, ids.size),
             confirmText = getString(R.string.history_delete),
             onConfirm = { deleteSelected(ids) }
-        )
+        ).show()   // v3.34.152 修「点垃圾桶没反应」：ConfirmSheet 不会自动弹出，之前漏了 show()
     }
 
     private fun deleteSelected(ids: Set<Long>) {

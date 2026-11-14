@@ -49,7 +49,7 @@
             android:layout_height="42dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/btn_manage"
-            android:padding="9dp"
+            android:padding="11dp"
             android:src="@drawable/ic_manage"
             android:visibility="gone"
             app:tint="@color/accent" />
@@ -321,12 +321,14 @@
                 android:paddingEnd="8dp">
 
                 <!-- v3.34.151：「全选」从长条文字改圆角方块图标钮，与删除钮同规格 -->
+                <!-- v3.34.152：加 foreground 涟漪 —— 按下去有没有反应一目了然 -->
                 <ImageButton
                     android:id="@+id/btnSelectAll"
                     android:layout_width="44dp"
                     android:layout_height="40dp"
                     android:background="@drawable/bg_select_btn"
                     android:contentDescription="@string/history_select_all"
+                    android:foreground="?attr/selectableItemBackground"
                     android:padding="10dp"
                     android:src="@drawable/ic_check"
                     app:tint="@color/accent_on_container" />
@@ -344,12 +346,14 @@
                     android:textSize="12sp" />
 
                 <!-- v3.34.144：删除改红色圆角图标钮，圆角 20dp 与操作条卡片边缘弧度一致 -->
+                <!-- v3.34.152：加 foreground 涟漪 + 加大触控区（44→48 宽），排查「点不动」 -->
                 <ImageButton
                     android:id="@+id/btnDeleteSelected"
-                    android:layout_width="44dp"
+                    android:layout_width="48dp"
                     android:layout_height="40dp"
                     android:background="@drawable/bg_delete_btn"
                     android:contentDescription="@string/history_delete"
+                    android:foreground="?attr/selectableItemBackground"
                     android:padding="10dp"
                     android:src="@drawable/ic_delete"
                     app:tint="@android:color/white" />
