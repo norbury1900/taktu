@@ -173,6 +173,14 @@ class TaskEditActivity : BaseActivity() {
             load()
         } else {
             findViewById<View>(R.id.btnDelete).visibility = View.GONE
+            // v3.34.145：新建任务默认时间不再写死（目标 20:00 / 提前 30 / 复查 120），
+            // 按当前时间动态生成：目标 = 最近整点/半点，开始 = 目标-1h，截止 = 目标+1h
+            val nowMin = java.util.Calendar.getInstance().let {
+                it.get(java.util.Calendar.HOUR_OF_DAY) * 60 + it.get(java.util.Calendar.MINUTE)
+            }
+            deadlineMin = (Math.round(nowMin / 30f) * 30).let { if (it >= 1440) 0 else it }
+            preOffset = ClockOffset.startOffset(deadlineMin, deadlineMin - 60)
+            postOffset = ClockOffset.endOffset(deadlineMin, deadlineMin + 60)
             renderAll()
         }
     }
@@ -425,8 +433,19 @@ class TaskEditActivity : BaseActivity() {
             postOffset < 0 -> getString(R.string.chip_off)
             else -> Task.formatMin(anchorMin + postOffset)
         }
+        // v3.34.145：多固定时刻时隐藏全局开始/截止（用户要求「取消孤立的输入框」）——
+        // 开始/截止直接绑定在每个目标时刻上（逐时刻行），未单独改的套全局默认值
+        val perTime = perTimeRowsVisible(editingTimes())
+        listOf(R.id.lblPre, R.id.rowPre, R.id.lblPost, R.id.rowPost).forEach {
+            findViewById<View>(it).visibility = if (perTime) View.GONE else View.VISIBLE
+        }
         renderTimeOffsetRows()
     }
+
+    /** 逐时刻行可见条件：固定时刻模式且多时刻、数量可控（v3.34.89） */
+    private fun perTimeRowsVisible(times: List<Int>): Boolean =
+        timeSpecActive && timeMode == TIME_FIXED &&
+            times.size > 1 && times.size <= TimeOffsets.MAX_ENTRIES
 
     /** 当前时刻表（编辑态）的时刻列表升序 */
     private fun editingTimes(): List<Int> = when {
@@ -441,8 +460,7 @@ class TaskEditActivity : BaseActivity() {
         val times = editingTimes()
         // v3.34.89：只在「固定时刻」模式且时刻数量可控时逐条列出；
         // 间隔循环会滚出一长串时刻（08:00–22:00 每 60 分 = 15 条），没必要全摊开
-        val show = timeSpecActive && timeMode == TIME_FIXED &&
-            times.size > 1 && times.size <= TimeOffsets.MAX_ENTRIES
+        val show = perTimeRowsVisible(times)
         wrap.visibility = if (show) View.VISIBLE else View.GONE
         if (!show) return
 

@@ -435,6 +435,7 @@
                 android:padding="18dp">
 
                 <TextView
+                    android:id="@+id/lblPre"
                     style="@style/FieldLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -442,6 +443,7 @@
 
                 <!-- 开始时间：字段本身点一下就开滚轮（右边的「选择」按钮已按用户要求移除） -->
                 <LinearLayout
+                    android:id="@+id/rowPre"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:layout_marginTop="10dp"
@@ -464,6 +466,7 @@
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/lblPost"
                     style="@style/FieldLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -472,6 +475,7 @@
 
                 <!-- 复查时机：同开始时间，字段点一下开滚轮 -->
                 <LinearLayout
+                    android:id="@+id/rowPost"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:layout_marginTop="10dp"
