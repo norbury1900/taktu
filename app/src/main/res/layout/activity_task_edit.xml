@@ -497,6 +497,18 @@
                         app:cornerRadius="10dp" />
                 </LinearLayout>
 
+                <!-- v3.34.147：间隔模式下开始/截止 = 循环窗口边界（区间标识，开始不响铃） -->
+                <TextView
+                    android:id="@+id/tvIvHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingMultiplier="1.45"
+                    android:text="@string/iv_window_hint"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="11.5sp"
+                    android:visibility="gone" />
+
                 <!--
                   逐时刻的开始 / 复查（v3.34.21）：
                   多时刻任务里每个时刻各有自己的提醒时机，动态填充（llTimeOffsetRows）。

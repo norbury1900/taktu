@@ -425,22 +425,32 @@ class TaskEditActivity : BaseActivity() {
     }
 
     private fun renderOffsets() {
-        findViewById<MaterialButton>(R.id.btnPreOffset).text = when {
-            preOffset < 0 -> getString(R.string.chip_off)
-            else -> Task.formatMin(anchorMin - preOffset)
-        }
-        findViewById<MaterialButton>(R.id.btnPostOffset).text = when {
-            postOffset < 0 -> getString(R.string.chip_off)
-            else -> Task.formatMin(anchorMin + postOffset)
+        // v3.34.147：间隔模式下「开始/截止」= 循环窗口的两个边界（区间标识，
+        // 开始不另响铃），值与间隔配置的「开始时刻 / 响到」同源（ivStart / ivEnd）
+        val ivMode = timeSpecActive && timeMode == TIME_INTERVAL
+        if (ivMode) {
+            findViewById<MaterialButton>(R.id.btnPreOffset).text = Task.formatMin(ivStart)
+            findViewById<MaterialButton>(R.id.btnPostOffset).text = Task.formatMin(ivEnd)
+        } else {
+            findViewById<MaterialButton>(R.id.btnPreOffset).text = when {
+                preOffset < 0 -> getString(R.string.chip_off)
+                else -> Task.formatMin(anchorMin - preOffset)
+            }
+            findViewById<MaterialButton>(R.id.btnPostOffset).text = when {
+                postOffset < 0 -> getString(R.string.chip_off)
+                else -> Task.formatMin(anchorMin + postOffset)
+            }
         }
         // v3.34.146：全局开始/截止只作兜底 —— 仅旧单时刻任务（未启用时刻表）和
-        // 固定时刻超上限时出现；固定时刻一律逐时刻绑定，间隔循环只调间隔配置
-        val showGlobal = !timeSpecActive ||
+        // 固定时刻超上限时出现；固定时刻一律逐时刻绑定；间隔模式显示的是窗口边界
+        val showGlobal = ivMode || !timeSpecActive ||
             (timeMode == TIME_FIXED && editingTimes().size > TimeOffsets.MAX_ENTRIES)
         listOf(R.id.lblPre, R.id.rowPre, R.id.lblPost, R.id.rowPost).forEach {
             findViewById<View>(it).visibility =
                 if (showGlobal) View.VISIBLE else View.GONE
         }
+        findViewById<View>(R.id.tvIvHint).visibility =
+            if (ivMode) View.VISIBLE else View.GONE
         renderTimeOffsetRows()
     }
 
@@ -1116,6 +1126,18 @@ class TaskEditActivity : BaseActivity() {
 
     private fun setupOffsetChips() {
         findViewById<MaterialButton>(R.id.btnPreOffset).setOnClickListener {
+            // v3.34.147：间隔模式下开始/截止是窗口边界，改的是间隔配置本身
+            if (timeSpecActive && timeMode == TIME_INTERVAL) {
+                TimeSheet(this, getString(R.string.f_pre), ivStart) { min ->
+                    if (min > ivEnd) {
+                        toast(getString(R.string.iv_start_after_end))
+                        return@TimeSheet
+                    }
+                    ivStart = min
+                    renderTimeSection(); renderPreview()
+                }.show()
+                return@setOnClickListener
+            }
             val target = anchorMin
             val off = preOffset < 0
             val init = if (off) target else ClockOffset.startClock(target, preOffset)
@@ -1133,6 +1155,17 @@ class TaskEditActivity : BaseActivity() {
             }.show()
         }
         findViewById<MaterialButton>(R.id.btnPostOffset).setOnClickListener {
+            if (timeSpecActive && timeMode == TIME_INTERVAL) {
+                TimeSheet(this, getString(R.string.f_post), ivEnd) { min ->
+                    if (min < ivStart) {
+                        toast(getString(R.string.iv_end_before_start_ui))
+                        return@TimeSheet
+                    }
+                    ivEnd = min
+                    renderTimeSection(); renderPreview()
+                }.show()
+                return@setOnClickListener
+            }
             val target = anchorMin
             val off = postOffset < 0
             val init = if (off) target else ClockOffset.endClock(target, postOffset)
