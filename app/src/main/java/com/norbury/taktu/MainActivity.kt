@@ -1288,12 +1288,6 @@ class TaskAdapter(
     }
 
     class TaskVH(v: View) : RecyclerView.ViewHolder(v) {
-        init {
-            // v3.34.155：卡片裁剪到圆角 outline —— 左缘优先级色条顺着圆角收边，
-            // 不再是顶在圆角上的生硬直线
-            v.clipToOutline = true
-        }
-        val bar: View = v.findViewById(R.id.barPriority)
         val rowItems: View = v.findViewById(R.id.rowItems)
         val rowTimes: LinearLayout = v.findViewById(R.id.rowTimes)
         val rowItemsHead: View = v.findViewById(R.id.rowItemsHead)
@@ -2232,18 +2226,31 @@ class TaskAdapter(
     }
 
     /** 左边缘优先级色条：高=红、低=灰、中=不显示（默认档不挂标记） */
+    /*
+     * v3.34.157：优先级标识弃用左缘色条（直线怎么改都与卡片圆角打架），
+     * 改为任务名前的小圆点徽章：高=红点、低=灰点、中=无标记。
+     */
     private fun bindPriorityBar(holder: TaskVH, t: Task) {
+        val name = holder.name
         if (t.priority == Task.PRIORITY_MID) {
-            holder.bar.visibility = View.GONE
+            name.setCompoundDrawablesRelative(null, null, null, null)
+            name.compoundDrawablePadding = 0
             return
         }
-        holder.bar.visibility = View.VISIBLE
-        holder.bar.setBackgroundColor(
-            ContextCompat.getColor(
-                holder.itemView.context,
-                if (t.priority == Task.PRIORITY_HIGH) R.color.danger else R.color.app_text_sub
+        val d = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(
+                ContextCompat.getColor(
+                    holder.itemView.context,
+                    if (t.priority == Task.PRIORITY_HIGH) R.color.danger else R.color.app_text_sub
+                )
             )
-        )
+        }
+        val px = (holder.itemView.context.resources.displayMetrics.density * 8).toInt()
+        d.setBounds(0, 0, px, px)
+        name.setCompoundDrawablesRelative(d, null, null, null)
+        name.compoundDrawablePadding =
+            (holder.itemView.context.resources.displayMetrics.density * 6).toInt()
     }
 
     companion object {

@@ -38,5 +38,5 @@
     <color name="danger_container">#FF5A2E25</color>
     <color name="danger_on_container">#FFFFD5CB</color>
 
-    <color name="glass_tint">#1FFFFFFF</color>    <!-- 磨砂导航的 tint 层：白 12% -->
+    <color name="glass_tint">#14FFFFFF</color>    <!-- 磨砂导航的 tint 层：白 8%（v3.34.157 再降，毛玻璃必须透出底下的画面） -->
 </resources>

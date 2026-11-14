@@ -18,19 +18,13 @@
     app:strokeWidth="1dp">
 
     <!--
-      左边缘优先级色条：高=红、低=灰，中档不显示（默认档不该到处挂标记）。
-      只在需要时出现，所以默认 gone，由 bindTask 按 priority 打开。
+      v3.34.157：左缘优先级色条移除（与卡片圆角打架），改为任务名前小圆点，
+      由 bindPriorityBar 以 compound drawable 画出，布局不再占列。
     -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal">
-
-        <View
-            android:id="@+id/barPriority"
-            android:layout_width="6dp"
-            android:layout_height="match_parent"
-            android:visibility="gone" />
 
         <LinearLayout
             android:layout_width="match_parent"
