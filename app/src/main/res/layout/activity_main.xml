@@ -49,7 +49,7 @@
             android:layout_height="42dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/btn_manage"
-            android:padding="9dp"
+            android:padding="11dp"
             android:src="@drawable/ic_edit"
             android:visibility="gone"
             app:tint="@color/accent" />
@@ -320,21 +320,23 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="14dp"
-                android:paddingTop="10dp"
-                android:paddingEnd="14dp"
-                android:paddingBottom="10dp">
+                android:paddingStart="12dp"
+                android:paddingTop="7dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="7dp">
 
                 <!-- v3.34.151：「全选」从长条文字改圆角方块图标钮，与删除钮同规格 -->
                 <!-- v3.34.152：加 foreground 涟漪 —— 按下去有没有反应一目了然 -->
+                <!-- v3.34.154：缩到 38dp 正圆；涟漪换 borderless（圆形），
+                     修掉之前方形涟漪在圆钮外露出的「方块阴影」 -->
                 <ImageButton
                     android:id="@+id/btnSelectAll"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
                     android:background="@drawable/bg_select_btn"
                     android:contentDescription="@string/history_select_all"
-                    android:foreground="?attr/selectableItemBackground"
-                    android:padding="11dp"
+                    android:foreground="?attr/selectableItemBackgroundBorderless"
+                    android:padding="9dp"
                     android:src="@drawable/ic_check"
                     app:tint="@color/accent_on_container" />
 
@@ -350,15 +352,15 @@
                     android:textColor="@color/app_text_sub"
                     android:textSize="12sp" />
 
-                <!-- v3.34.153：删除钮改正圆（44dp），与全选钮同规格 -->
+                <!-- v3.34.154：删除钮缩到 38dp 正圆，与全选钮同规格 -->
                 <ImageButton
                     android:id="@+id/btnDeleteSelected"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
                     android:background="@drawable/bg_delete_btn"
                     android:contentDescription="@string/history_delete"
-                    android:foreground="?attr/selectableItemBackground"
-                    android:padding="11dp"
+                    android:foreground="?attr/selectableItemBackgroundBorderless"
+                    android:padding="9dp"
                     android:src="@drawable/ic_delete"
                     app:tint="@color/accent_on" />
             </LinearLayout>

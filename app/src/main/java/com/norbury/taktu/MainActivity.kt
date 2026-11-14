@@ -878,6 +878,15 @@ class MainActivity : BaseActivity() {
             if (manageMode && tab == TAB_HISTORY) View.VISIBLE else View.GONE
         findViewById<TextView>(R.id.tvSelectedCount).text =
             getString(R.string.history_selected_fmt, adapter.selectedIds.size)
+        // v3.34.154：有选中就点亮全选钮 —— 底色变实心红、勾变白
+        val has = adapter.selectedIds.isNotEmpty()
+        val selectAll = findViewById<ImageButton>(R.id.btnSelectAll)
+        selectAll.setBackgroundResource(
+            if (has) R.drawable.bg_select_btn_on else R.drawable.bg_select_btn
+        )
+        selectAll.imageTintList = android.content.res.ColorStateList.valueOf(
+            getColor(if (has) R.color.accent_on else R.color.accent_on_container)
+        )
     }
 
     private fun confirmDeleteSelected() {

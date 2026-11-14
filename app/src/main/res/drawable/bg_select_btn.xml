@@ -1,6 +1,5 @@
-<!-- v3.34.153：历史多选「全选」钮，正圆 + 红描边，与删除钮同规格 -->
+<!-- v3.34.154：历史多选「全选」钮（未选中态）：正圆淡红底，无边框 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <solid android:color="@color/accent_container" />
-    <stroke android:width="1.5dp" android:color="@color/accent" />
-    <corners android:radius="22dp" />
+    <corners android:radius="19dp" />
 </shape>
