@@ -44,14 +44,14 @@
         </LinearLayout>
 
         <!-- 历史页多选删除的管理入口（v3.34.144 文字改图标）：只在历史页出现，点它进 / 出多选 -->
-        <!-- v3.34.159：尺寸与汉堡按钮同比例（42dp 钮 / 9dp padding → 图标 24dp），用户要求一致 -->
+        <!-- v3.34.160：铅笔图形铺满视口、视觉比汉堡重，渲染再缩一档（padding 9→12dp，图标 24→18dp） -->
         <ImageButton
             android:id="@+id/btnManage"
             android:layout_width="42dp"
             android:layout_height="42dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/btn_manage"
-            android:padding="9dp"
+            android:padding="12dp"
             android:src="@drawable/ic_edit"
             android:visibility="gone"
             app:tint="@color/accent" />
@@ -214,15 +214,15 @@
 
         <!--
           汉堡菜单展开面板（v3.34.69）：玻璃底浮层，默认收起，btnMenu 点开。
-          三行的 id 沿用旧顶栏按钮（btnImport/btnStats/btnSettings），监听逻辑不用改绑定名。
+          三项的 id 沿用旧顶栏按钮（btnImport/btnStats/btnSettings），监听逻辑不用改绑定名。
         -->
-        <!-- v3.34.80：面板改真磨砂（BlurView 抓 listRoot 高斯模糊），玻璃描边/圆角仍走 bg_menu_panel -->
+        <!-- v3.34.160：竖排窄条改横向工具条 —— 三个图标排一行，竖直中心与汉堡按钮中心
+             对齐（MainActivity 点开时算 translationY），看起来像从汉堡里展开的一排操作 -->
         <eightbitlab.com.blurview.BlurView
             android:id="@+id/boxMenu"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="52dp"
             android:layout_gravity="top|end"
-            android:layout_marginTop="4dp"
             android:layout_marginEnd="12dp"
             android:background="@drawable/bg_menu_panel"
             android:elevation="10dp"
@@ -230,69 +230,41 @@
 
             <LinearLayout
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="6dp">
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp">
 
-            <LinearLayout
+            <ImageButton
                 android:id="@+id/btnImport"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="?android:attr/selectableItemBackground"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="14dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="18dp"
-                android:paddingBottom="8dp">
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/btn_import"
+                android:padding="10dp"
+                android:src="@drawable/ic_import"
+                app:tint="?attr/colorOnSurface" />
 
-                <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:contentDescription="@string/btn_import"
-                    android:src="@drawable/ic_import"
-                    app:tint="?attr/colorOnSurface" />
-            </LinearLayout>
-
-            <LinearLayout
+            <ImageButton
                 android:id="@+id/btnStats"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="?android:attr/selectableItemBackground"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="14dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="18dp"
-                android:paddingBottom="8dp">
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/btn_stats"
+                android:padding="10dp"
+                android:src="@drawable/ic_stats"
+                app:tint="?attr/colorOnSurface" />
 
-                <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:contentDescription="@string/btn_stats"
-                    android:src="@drawable/ic_stats"
-                    app:tint="?attr/colorOnSurface" />
-            </LinearLayout>
-
-            <LinearLayout
+            <ImageButton
                 android:id="@+id/btnSettings"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="?android:attr/selectableItemBackground"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="14dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="18dp"
-                android:paddingBottom="8dp">
-
-                <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:contentDescription="@string/settings_title"
-                    android:src="@drawable/ic_settings"
-                    app:tint="?attr/colorOnSurface" />
-            </LinearLayout>
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/settings_title"
+                android:padding="10dp"
+                android:src="@drawable/ic_settings"
+                app:tint="?attr/colorOnSurface" />
             </LinearLayout>
         </eightbitlab.com.blurview.BlurView>
 

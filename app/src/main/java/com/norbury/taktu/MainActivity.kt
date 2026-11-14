@@ -130,15 +130,16 @@ class MainActivity : BaseActivity() {
 
         // 汉堡菜单（v3.34.69）：点开 / 收起；点任意一项先收起再跳。
         // 三项的 id 沿用旧顶栏按钮（btnImport/btnStats/btnSettings），只是从图标钮变菜单行
-        // v3.34.159：面板用 translationY 贴到汉堡按钮正下方 —— boxMenu 锚在 listRoot 顶部，
-        // 而顶栏高度随提示条变化，固定 marginTop 会离按钮很远；每次展开前现场算一次
+        // v3.34.160：面板改横向工具条（固定 52dp 高），translationY 让它的竖直中心
+        // 与汉堡按钮中心重合 —— 三个图标跟汉堡在同一条水平线上，像从汉堡里展开的
         val menu = findViewById<View>(R.id.boxMenu)
         findViewById<ImageButton>(R.id.btnMenu).setOnClickListener {
             if (menu.visibility != View.VISIBLE) {
                 val menuBtn = it as View
                 val lb = IntArray(2); findViewById<View>(R.id.listRoot).getLocationOnScreen(lb)
                 val bb = IntArray(2); menuBtn.getLocationOnScreen(bb)
-                menu.translationY = (bb[1] + menuBtn.height - lb[1]).toFloat()
+                val halfPanel = (26 * resources.displayMetrics.density).toInt()
+                menu.translationY = (bb[1] + menuBtn.height / 2 - lb[1] - halfPanel).toFloat()
             }
             menu.visibility = if (menu.visibility == View.VISIBLE) View.GONE else View.VISIBLE
         }
