@@ -130,8 +130,16 @@ class MainActivity : BaseActivity() {
 
         // 汉堡菜单（v3.34.69）：点开 / 收起；点任意一项先收起再跳。
         // 三项的 id 沿用旧顶栏按钮（btnImport/btnStats/btnSettings），只是从图标钮变菜单行
+        // v3.34.159：面板用 translationY 贴到汉堡按钮正下方 —— boxMenu 锚在 listRoot 顶部，
+        // 而顶栏高度随提示条变化，固定 marginTop 会离按钮很远；每次展开前现场算一次
         val menu = findViewById<View>(R.id.boxMenu)
         findViewById<ImageButton>(R.id.btnMenu).setOnClickListener {
+            if (menu.visibility != View.VISIBLE) {
+                val menuBtn = it as View
+                val lb = IntArray(2); findViewById<View>(R.id.listRoot).getLocationOnScreen(lb)
+                val bb = IntArray(2); menuBtn.getLocationOnScreen(bb)
+                menu.translationY = (bb[1] + menuBtn.height - lb[1]).toFloat()
+            }
             menu.visibility = if (menu.visibility == View.VISIBLE) View.GONE else View.VISIBLE
         }
         fun goAndClose(cls: Class<*>) {
@@ -165,7 +173,10 @@ class MainActivity : BaseActivity() {
                     eightbitlab.com.blurview.RenderScriptBlur(this)
             )
                 .setFrameClearDrawable(window.decorView.background)
-                .setBlurRadius(28f)
+                // v3.34.159：28f 的糊度把底下的卡片/文字全抹成一片色块，浅色主题里
+                // 跟不透明没区别（用户一直说「看不到毛玻璃」）。降到 12f 让底下的
+                // 内容留得住轮廓，玻璃感肉眼可见
+                .setBlurRadius(12f)
                 .setBlurAutoUpdate(true)
             // v3.34.74：磨砂画布默认是方的，圆角外会露出方形尖角 —— 按 outline 裁掉
             v.clipToOutline = true

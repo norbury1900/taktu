@@ -53,7 +53,7 @@
     <color name="glass_bg">@color/app_card</color>
     <color name="glass_bg_high">@color/app_card_alt</color>
     <color name="glass_hairline">@color/app_stroke</color>
-    <color name="glass_tint">#33FAF6EF</color>     <!-- 磨砂导航的 tint 层：奶白 20%（v3.34.158，玻璃感要肉眼可见） -->
+    <color name="glass_tint">#26FAF6EF</color>     <!-- 磨砂导航的 tint 层：奶白 15%（v3.34.159，配 12f 糊度让底下轮廓可见） -->
 
     <!-- 今日概览红卡（v3.34.69）：整页玻璃里的一块中国红，深浅色共用（红块要在两种主题里都跳出来） -->
     <color name="overview_grad_end">#FF8E1D1B</color>
