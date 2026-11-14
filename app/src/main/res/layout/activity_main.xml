@@ -49,7 +49,7 @@
             android:layout_height="42dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/btn_manage"
-            android:padding="11dp"
+            android:padding="13dp"
             android:src="@drawable/ic_edit"
             android:visibility="gone"
             app:tint="@color/accent" />
@@ -297,9 +297,8 @@
           真磨砂玻璃；描边走 foreground（bg_nav_pill_stroke），tint 走内层背景 glass_tint。
         -->
         <!-- 历史页多选操作条（v3.34.142）：管理模式才出现，浮在导航上方 -->
-        <!-- v3.34.153：底色从 app_card（浅色下近纯白）改 glass_tint + 细描边，
-             与底部导航胶囊同一套玻璃底，深浅主题都不割裂 -->
-        <com.google.android.material.card.MaterialCardView
+        <!-- v3.34.155：操作条改 BlurView，与主导航胶囊完全同材质（真磨砂 + 玻璃描边） -->
+        <eightbitlab.com.blurview.BlurView
             android:id="@+id/barHistoryActions"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -308,12 +307,9 @@
             android:layout_marginEnd="14dp"
             android:layout_marginBottom="82dp"
             android:elevation="8dp"
-            android:visibility="gone"
-            app:cardBackgroundColor="@color/glass_tint"
-            app:cardCornerRadius="28dp"
-            app:cardElevation="0dp"
-            app:strokeColor="@color/app_stroke"
-            app:strokeWidth="1dp">
+            android:background="@drawable/bg_nav_pill"
+            android:foreground="@drawable/bg_nav_pill_stroke"
+            android:visibility="gone">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -364,7 +360,7 @@
                     android:src="@drawable/ic_delete"
                     app:tint="@color/accent_on" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </eightbitlab.com.blurview.BlurView>
 
         <eightbitlab.com.blurview.BlurView
             android:id="@+id/boxNav"

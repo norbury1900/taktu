@@ -153,35 +153,26 @@ class MainActivity : BaseActivity() {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
 
-        // 底部导航真磨砂（v3.34.67）：BlurView 实时抓 listRoot 内容高斯模糊，
+        // 真磨砂统一入口（v3.34.155）：导航条 / 汉堡面板 / 历史操作条共用同一套
+        // BlurView 配置 —— BlurView 实时抓 listRoot 内容高斯模糊，
         // API31+ 走 RenderEffect（GPU），老系统退 RenderScript（BlurView 内置实现）
-        val boxNav = findViewById<eightbitlab.com.blurview.BlurView>(R.id.boxNav)
-        boxNav.setupWith(
-            findViewById<ViewGroup>(R.id.listRoot),
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S)
-                eightbitlab.com.blurview.RenderEffectBlur()
-            else
-                eightbitlab.com.blurview.RenderScriptBlur(this)
-        )
-            .setFrameClearDrawable(window.decorView.background)
-            .setBlurRadius(18f)
-            .setBlurAutoUpdate(true)
-        // v3.34.74：磨砂画布默认是方的，胶囊圆角外会露出方形尖角 —— 按 outline 裁掉
-        boxNav.clipToOutline = true
-
-        // 汉堡菜单面板改真磨砂（v3.34.80）：与导航条同一套 BlurView 配置
-        val boxMenuBlur = findViewById<eightbitlab.com.blurview.BlurView>(R.id.boxMenu)
-        boxMenuBlur.setupWith(
-            findViewById<ViewGroup>(R.id.listRoot),
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S)
-                eightbitlab.com.blurview.RenderEffectBlur()
-            else
-                eightbitlab.com.blurview.RenderScriptBlur(this)
-        )
-            .setFrameClearDrawable(window.decorView.background)
-            .setBlurRadius(18f)
-            .setBlurAutoUpdate(true)
-        boxMenuBlur.clipToOutline = true
+        fun setupGlass(v: eightbitlab.com.blurview.BlurView) {
+            v.setupWith(
+                findViewById<ViewGroup>(R.id.listRoot),
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S)
+                    eightbitlab.com.blurview.RenderEffectBlur()
+                else
+                    eightbitlab.com.blurview.RenderScriptBlur(this)
+            )
+                .setFrameClearDrawable(window.decorView.background)
+                .setBlurRadius(18f)
+                .setBlurAutoUpdate(true)
+            // v3.34.74：磨砂画布默认是方的，圆角外会露出方形尖角 —— 按 outline 裁掉
+            v.clipToOutline = true
+        }
+        setupGlass(findViewById(R.id.boxNav))
+        setupGlass(findViewById(R.id.boxMenu))
+        setupGlass(findViewById(R.id.barHistoryActions))
     }
 
     private fun switchTab(which: Int) {
@@ -1297,6 +1288,11 @@ class TaskAdapter(
     }
 
     class TaskVH(v: View) : RecyclerView.ViewHolder(v) {
+        init {
+            // v3.34.155：卡片裁剪到圆角 outline —— 左缘优先级色条顺着圆角收边，
+            // 不再是顶在圆角上的生硬直线
+            v.clipToOutline = true
+        }
         val bar: View = v.findViewById(R.id.barPriority)
         val rowItems: View = v.findViewById(R.id.rowItems)
         val rowTimes: LinearLayout = v.findViewById(R.id.rowTimes)
