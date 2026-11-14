@@ -413,32 +413,17 @@
                         style="@style/Chip"
                         android:text="08:00 · 每 60 分 · 至 22:00" />
                 </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
 
-        <!-- 提醒时机 -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="16dp"
-            android:layout_marginBottom="14dp"
-            app:cardBackgroundColor="@color/app_card"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="18dp">
-
+                <!--
+                  v3.34.148：开始/复查时间并进同一张卡（用户要求「统合在同一个框」）——
+                  固定时刻 = 逐时刻绑定（多/单时刻同一套）；间隔循环 = 开始/截止是窗口边界。
+                -->
                 <TextView
                     android:id="@+id/lblPre"
                     style="@style/FieldLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
                     android:text="@string/f_pre" />
 
                 <!-- 开始时间：字段本身点一下就开滚轮（右边的「选择」按钮已按用户要求移除） -->
@@ -510,10 +495,8 @@
                     android:visibility="gone" />
 
                 <!--
-                  逐时刻的开始 / 复查（v3.34.21）：
-                  多时刻任务里每个时刻各有自己的提醒时机，动态填充（llTimeOffsetRows）。
-                  上面那两个「开始时间 / 复查时间」按钮在多时刻时是默认值，
-                  这里可以给单个时刻改不一样的钟点；底部「应用到全部时刻」一键回齐。
+                  逐时刻的开始 / 复查（v3.34.21）：动态填充（llTimeOffsetRows）。
+                  v3.34.146 起单固定时刻也用它；「应用到全部时刻」只在 ≥2 个时刻时出现。
                 -->
                 <LinearLayout
                     android:id="@+id/rowTimeOffsets"

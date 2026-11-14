@@ -121,6 +121,9 @@ class TaskEditActivity : BaseActivity() {
     private var ivStep = 60
     private var ivEnd = 22 * 60
 
+    /** 间隔窗口边界是否被手动改过（v3.34.148：没改过的新任务切间隔时按当前时间播种） */
+    private var ivWindowTouched = false
+
     private var timeSpecActive = true
 
     private var timeOffsets = ""
@@ -959,6 +962,12 @@ class TaskEditActivity : BaseActivity() {
             //（否则 08:00~22:00 每 60 分 = 每天多出 30 口钟）
             preOffset = Task.OFFSET_OFF
             postOffset = Task.OFFSET_OFF
+            // v3.34.148：新任务第一次切到间隔，窗口跟着动态默认时刻走，
+            // 不再写死 08:00~22:00；老任务保留库里已有窗口
+            if (taskId <= 0 && !ivWindowTouched) {
+                ivStart = deadlineMin
+                ivEnd = (deadlineMin + 240).coerceAtMost(1435)
+            }
             renderTimeSection(); renderPreview()
             // v3.34.89：切到间隔循环就直接弹参数窗，不用再找按钮
             openIntervalConfig()
@@ -969,10 +978,9 @@ class TaskEditActivity : BaseActivity() {
     }
 
     private fun openIntervalConfig() {
-        IntervalConfigSheet(this, ivStart, ivStep, ivEnd) { s, st, e ->
-            ivStart = s
+        // v3.34.148：弹窗只调间隔；窗口开始 / 截止在卡片上的「开始时间 / 截止时间」设
+        IntervalConfigSheet(this, ivStep) { st ->
             ivStep = st
-            ivEnd = e
             timeSpecActive = true
             renderTimeSection(); renderPreview()
         }.show()
@@ -993,10 +1001,9 @@ class TaskEditActivity : BaseActivity() {
         swEither.visibility = if (multiFixed) View.VISIBLE else View.GONE
         swEither.isChecked = eitherMode
         swEither.setOnCheckedChangeListener { _, checked -> eitherMode = checked }
-        // 参数摘要（v3.34.89）：08:00 · 每 60 分 · 至 22:00 —— 点它打开参数弹窗
+        // v3.34.148：摘要只显示间隔，窗口边界由卡片上的开始 / 截止时间呈现
         findViewById<MaterialButton>(R.id.btnIvConfig).text =
-            "${Task.formatMin(ivStart)} · 每 ${IntervalSheet.label(ivStep)} · " +
-                getString(R.string.iv_end_fmt, Task.formatMin(ivEnd))
+            getString(R.string.iv_step_fmt, IntervalSheet.label(ivStep))
 
         // 时刻芯片：已有时刻（点一下删除）；「＋ 添加」已移到模式芯片行右侧（v3.34.142）
         findViewById<View>(R.id.btnAddTime).visibility =
@@ -1134,6 +1141,7 @@ class TaskEditActivity : BaseActivity() {
                         return@TimeSheet
                     }
                     ivStart = min
+                    ivWindowTouched = true
                     renderTimeSection(); renderPreview()
                 }.show()
                 return@setOnClickListener
@@ -1162,6 +1170,7 @@ class TaskEditActivity : BaseActivity() {
                         return@TimeSheet
                     }
                     ivEnd = min
+                    ivWindowTouched = true
                     renderTimeSection(); renderPreview()
                 }.show()
                 return@setOnClickListener

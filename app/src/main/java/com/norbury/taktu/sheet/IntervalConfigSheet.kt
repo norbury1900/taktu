@@ -9,30 +9,25 @@ import androidx.core.content.ContextCompat
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.norbury.taktu.R
-import com.norbury.taktu.data.Task
 import com.norbury.taktu.util.ButtonTuner
 
 /**
- * 「间隔循环」参数的弹窗选择（v3.34.89）。
+ * 「间隔循环」的间隔选择（v3.34.148）。
  *
- * 以前开始 / 间隔 / 响到 是三个并排 chip 摊在页面上，一是挤、二是每个都要单独点开；
- * 现在收进一个弹窗：三行 = 一个字段，点一行打开对应的滚轮，选完即时回写。
+ * 以前弹窗里还有开始时刻 / 响到，和外面卡片的「开始时间 / 截止时间」重复配置同一个
+ * 窗口 —— 现在窗口边界只在卡片上设，弹窗只管「每隔多少分钟」。
  *
- * @param onChanged (startMin, stepMin, endMin) —— 每次字段变化都回调，调用方负责重绘
+ * @param onChanged (stepMin) —— 间隔变化时回调，调用方负责重绘
  */
 class IntervalConfigSheet(
     private val activity: Activity,
-    private var start: Int,
     private var step: Int,
-    private var end: Int,
-    private val onChanged: (Int, Int, Int) -> Unit
+    private val onChanged: (Int) -> Unit
 ) : BottomSheetDialog(activity) {
 
     private val d = activity.resources.displayMetrics.density
 
-    private lateinit var startBtn: MaterialButton
     private lateinit var stepBtn: MaterialButton
-    private lateinit var endBtn: MaterialButton
 
     init {
         buildContent()
@@ -60,16 +55,11 @@ class IntervalConfigSheet(
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { bottomMargin = (10 * d).toInt() })
 
-        startBtn = valueButton { pickStart() }
         stepBtn = valueButton { pickStep() }
-        endBtn = valueButton { pickEnd() }
-
-        root.addView(fieldRow("开始时刻", startBtn))
-        root.addView(fieldRow("循环间隔", stepBtn))
-        root.addView(fieldRow("响到", endBtn))
+        root.addView(fieldRow(activity.getString(R.string.iv_step_label), stepBtn))
 
         root.addView(TextView(activity).apply {
-            text = "到点自动响；星期 / 日期规则照常生效，全天不响的时刻不会生成"
+            text = "从窗口开始时刻起，每隔这么久响一次；星期 / 日期规则照常生效"
             textSize = 12f
             setTextColor(textSub)
         }, LinearLayout.LayoutParams(
@@ -120,14 +110,6 @@ class IntervalConfigSheet(
             setOnClickListener { onClick() }
         }
 
-    private fun pickStart() {
-        TimeSheet(activity, "开始时刻", start) { m ->
-            start = m
-            if (end < start) end = m
-            refresh()
-        }.show()
-    }
-
     private fun pickStep() {
         IntervalSheet(activity, step) { m ->
             step = m
@@ -135,18 +117,8 @@ class IntervalConfigSheet(
         }.show()
     }
 
-    private fun pickEnd() {
-        TimeSheet(activity, "响到", end) { m ->
-            end = m
-            if (end < start) start = m
-            refresh()
-        }.show()
-    }
-
     private fun refresh() {
-        startBtn.text = Task.formatMin(start)
         stepBtn.text = IntervalSheet.label(step)
-        endBtn.text = activity.getString(R.string.iv_end_fmt, Task.formatMin(end))
-        onChanged(start, step, end)
+        onChanged(step)
     }
 }

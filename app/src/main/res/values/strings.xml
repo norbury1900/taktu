@@ -107,6 +107,8 @@
     <string name="history_delete_msg">删除选中的 %1$d 条任务及其完成记录，不可恢复。</string>
     <string name="history_deleted_fmt">已删除 %1$d 条</string>
     <string name="iv_window_hint">间隔循环的两个时间是窗口边界：只用来标记区间，开始时刻不另响铃。</string>
+    <string name="iv_step_label">循环间隔</string>
+    <string name="iv_step_fmt">每 %1$s</string>
     <string name="iv_start_after_end">开始时刻不能晚于「响到」</string>
     <string name="iv_end_before_start_ui">「响到」不能早于开始时刻</string>
     <string name="holiday_hint_fmt">节假日数据未覆盖 %1$d 年，放假与调休的判断可能不准</string>
