@@ -867,7 +867,7 @@ class MainActivity : BaseActivity() {
         adapter.setManageMode(on)
         // v3.34.144：管理入口改图标，进多选后变成「完成」的对勾
         findViewById<ImageButton>(R.id.btnManage).setImageResource(
-            if (on) R.drawable.ic_check else R.drawable.ic_manage
+            if (on) R.drawable.ic_check else R.drawable.ic_edit
         )
         renderManageBar()
     }

@@ -49,8 +49,8 @@
             android:layout_height="42dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/btn_manage"
-            android:padding="11dp"
-            android:src="@drawable/ic_manage"
+            android:padding="9dp"
+            android:src="@drawable/ic_edit"
             android:visibility="gone"
             app:tint="@color/accent" />
 
@@ -297,6 +297,8 @@
           真磨砂玻璃；描边走 foreground（bg_nav_pill_stroke），tint 走内层背景 glass_tint。
         -->
         <!-- 历史页多选操作条（v3.34.142）：管理模式才出现，浮在导航上方 -->
+        <!-- v3.34.153：底色从 app_card（浅色下近纯白）改 glass_tint + 细描边，
+             与底部导航胶囊同一套玻璃底，深浅主题都不割裂 -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/barHistoryActions"
             android:layout_width="match_parent"
@@ -307,29 +309,32 @@
             android:layout_marginBottom="82dp"
             android:elevation="8dp"
             android:visibility="gone"
-            app:cardBackgroundColor="@color/app_card"
-            app:cardCornerRadius="20dp"
+            app:cardBackgroundColor="@color/glass_tint"
+            app:cardCornerRadius="28dp"
             app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:strokeColor="@color/app_stroke"
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="16dp"
-                android:paddingEnd="8dp">
+                android:paddingStart="14dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="10dp">
 
                 <!-- v3.34.151：「全选」从长条文字改圆角方块图标钮，与删除钮同规格 -->
                 <!-- v3.34.152：加 foreground 涟漪 —— 按下去有没有反应一目了然 -->
                 <ImageButton
                     android:id="@+id/btnSelectAll"
                     android:layout_width="44dp"
-                    android:layout_height="40dp"
+                    android:layout_height="44dp"
                     android:background="@drawable/bg_select_btn"
                     android:contentDescription="@string/history_select_all"
                     android:foreground="?attr/selectableItemBackground"
-                    android:padding="10dp"
+                    android:padding="11dp"
                     android:src="@drawable/ic_check"
                     app:tint="@color/accent_on_container" />
 
@@ -345,18 +350,17 @@
                     android:textColor="@color/app_text_sub"
                     android:textSize="12sp" />
 
-                <!-- v3.34.144：删除改红色圆角图标钮，圆角 20dp 与操作条卡片边缘弧度一致 -->
-                <!-- v3.34.152：加 foreground 涟漪 + 加大触控区（44→48 宽），排查「点不动」 -->
+                <!-- v3.34.153：删除钮改正圆（44dp），与全选钮同规格 -->
                 <ImageButton
                     android:id="@+id/btnDeleteSelected"
-                    android:layout_width="48dp"
-                    android:layout_height="40dp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:background="@drawable/bg_delete_btn"
                     android:contentDescription="@string/history_delete"
                     android:foreground="?attr/selectableItemBackground"
-                    android:padding="10dp"
+                    android:padding="11dp"
                     android:src="@drawable/ic_delete"
-                    app:tint="@android:color/white" />
+                    app:tint="@color/accent_on" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
