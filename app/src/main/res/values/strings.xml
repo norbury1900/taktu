@@ -106,7 +106,7 @@
     <string name="history_delete_title">删除历史任务</string>
     <string name="history_delete_msg">删除选中的 %1$d 条任务及其完成记录，不可恢复。</string>
     <string name="history_deleted_fmt">已删除 %1$d 条</string>
-    <string name="iv_window_hint">间隔循环的两个时间是窗口边界：只用来标记区间，开始时刻不另响铃。</string>
+    <string name="iv_window_hint">窗口边界：只标记区间，开始时刻不响铃。</string>
     <string name="iv_step_label">循环间隔</string>
     <string name="iv_step_fmt">每 %1$s</string>
     <string name="iv_start_after_end">开始时刻不能晚于「响到」</string>
@@ -138,7 +138,7 @@
     <string name="timeline_range_fmt">%1$s – %2$s</string>
     <string name="agenda_target_fmt">目标 %1$s</string>
     <string name="agenda_pending">待完成</string>
-    <string name="either_switch">择一提醒（确认任一个时刻即算今天完成）</string>
+    <string name="either_switch">任一时刻完成即算今天完成</string>
     <string name="slot_confirmed">已确认</string>
     <string name="slot_pending">待确认</string>
     <string name="set_caption_fmt">每组 %1$d 次</string>
@@ -195,7 +195,7 @@
     <string name="ring_times_todo_fmt">还有 %1$d 个时刻没确认</string>
     <string name="ring_times_header">各个时刻（点一下确认这一次的）</string>
     <!-- 编辑页：逐时刻的开始 / 复查（v3.34.21） -->
-    <string name="f_time_offsets">逐时刻提醒（点钟点可单独调整）</string>
+    <string name="f_time_offsets">开始 / 截止时间</string>
     <string name="btn_apply_all_offsets">全部时刻用同一组时间</string>
 
     <!-- 锁屏 / 后台响铃 -->
@@ -235,7 +235,7 @@
     <string name="f_daily_times">目标时间</string>
     <string name="time_mode_fixed">固定</string>
     <string name="time_mode_interval">间隔</string>
-    <string name="time_fixed_hint">点「＋」新增时刻；点已有时刻删除。多个时刻各响一次，催促/复查对每个时刻统一生效</string>
+    <string name="time_fixed_hint">点「＋」新增，点时刻删除</string>
     <string name="time_add">＋ 添加</string>
     <string name="f_start_date">开始日期</string>
     <string name="iv_end_fmt">至 %1$s</string>

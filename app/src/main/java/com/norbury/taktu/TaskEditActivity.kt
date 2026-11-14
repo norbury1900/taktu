@@ -30,7 +30,6 @@ import com.norbury.taktu.sheet.WheelSheet
 import com.norbury.taktu.sheet.TagSheet
 import com.norbury.taktu.sheet.TextSheet
 import com.norbury.taktu.sheet.TimeSheet
-import com.norbury.taktu.sheet.IntervalConfigSheet
 import com.norbury.taktu.sheet.IntervalSheet
 import com.norbury.taktu.util.HolidayCalendar
 import com.norbury.taktu.util.LunarCalendar
@@ -978,8 +977,9 @@ class TaskEditActivity : BaseActivity() {
     }
 
     private fun openIntervalConfig() {
-        // v3.34.148：弹窗只调间隔；窗口开始 / 截止在卡片上的「开始时间 / 截止时间」设
-        IntervalConfigSheet(this, ivStep) { st ->
+        // v3.34.149 修双弹窗：以前「摘要钮 → 参数弹窗 → 间隔滚轮」连弹两层，
+        // 现在摘要钮直接弹间隔滚轮这一层；窗口开始 / 截止在卡片字段上设
+        IntervalSheet(this, ivStep) { st ->
             ivStep = st
             timeSpecActive = true
             renderTimeSection(); renderPreview()
