@@ -867,7 +867,7 @@ class MainActivity : BaseActivity() {
         adapter.setManageMode(on)
         // v3.34.144：管理入口改图标，进多选后变成「完成」的对勾
         findViewById<ImageButton>(R.id.btnManage).setImageResource(
-            if (on) R.drawable.ic_check else R.drawable.ic_edit
+            if (on) R.drawable.ic_check else R.drawable.ic_manage
         )
         renderManageBar()
     }
@@ -901,24 +901,40 @@ class MainActivity : BaseActivity() {
              * v3.34.144 修「全选后删除没生效」：旧实现按 latestTasks 过滤后再逐条
              * dao.delete —— 选中的 id 若不在 latestTasks 快照里就被静默跳过，
              * 且 removeFromCalendar 一抛异常整个协程中断（删除+刷新全没做）。
-             * 现在直接按 id 删任务 + 删完成记录 + 清孤儿记录，日历移除单独容错。
+             * v3.34.151 再加固：整段 IO 套 runCatching，删完回查库验证，
+             * 成功失败都弹 toast —— 手机上不再有「点了没反应」的哑巴路径。
              */
-            val n = withContext(Dispatchers.IO) {
-                val dao = AppDatabase.get(this@MainActivity).taskDao()
-                dao.deleteByIds(ids.toList())
-                dao.deleteRecordsByTaskIds(ids.toList())
-                dao.deleteOrphanRecords()
-                latestTasks.filter { it.id in ids }.forEach { t ->
-                    runCatching {
-                        MiLinkBridge.removeFromCalendar(this@MainActivity, t.id)
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val dao = AppDatabase.get(this@MainActivity).taskDao()
+                    dao.deleteByIds(ids.toList())
+                    dao.deleteRecordsByTaskIds(ids.toList())
+                    dao.deleteOrphanRecords()
+                    latestTasks.filter { it.id in ids }.forEach { t ->
+                        runCatching {
+                            MiLinkBridge.removeFromCalendar(this@MainActivity, t.id)
+                        }
                     }
+                    // 回查验证：库里还有残留就如实报告，别假装成功
+                    val left = dao.getByIds(ids.toList())
+                    if (left.isEmpty()) ids.size else -1
+                }.getOrElse { e ->
+                    android.util.Log.e("Taktu", "deleteSelected failed", e)
+                    -2
                 }
-                ids.size
             }
-            ids.forEach { AlarmScheduler.cancel(this@MainActivity, it) }
-            setManage(false)
-            loadTasks()
-            toast(getString(R.string.history_deleted_fmt, n))
+            when {
+                result >= 0 -> {
+                    ids.forEach { AlarmScheduler.cancel(this@MainActivity, it) }
+                    setManage(false)
+                    loadTasks()
+                    toast(getString(R.string.history_deleted_fmt, result))
+                }
+                result == -1 ->
+                    toast(getString(R.string.history_delete_failed))
+                else ->
+                    toast(getString(R.string.history_delete_error))
+            }
         }
     }
 

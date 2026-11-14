@@ -1,0 +1,5 @@
+<!-- v3.34.151：历史多选「全选」钮，淡红容器色与删除钮（实心红）拉开主次 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/accent_container" />
+    <corners android:radius="20dp" />
+</shape>

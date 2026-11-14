@@ -34,6 +34,10 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE id = :id")
     suspend fun getById(id: Long): Task?
 
+    /** 批量回查：删除后验证是否真的删干净（v3.34.151） */
+    @Query("SELECT * FROM tasks WHERE id IN (:ids)")
+    suspend fun getByIds(ids: List<Long>): List<Task>
+
     @Insert
     suspend fun insert(task: Task): Long
 
