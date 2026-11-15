@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 汉堡菜单展开面板（v3.34.163）：无描边无阴影，底色同页面背景，安静地融进底子 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/app_bg" />
+    <corners android:radius="20dp" />
+</shape>

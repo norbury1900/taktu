@@ -130,22 +130,26 @@ class MainActivity : BaseActivity() {
 
         // 汉堡菜单（v3.34.69）：点开 / 收起；点任意一项先收起再跳。
         // 三项的 id 沿用旧顶栏按钮（btnImport/btnStats/btnSettings），只是从图标钮变菜单行
-        // v3.34.162：横向工具条整体放在汉堡按钮正下方（顶边 = 按钮底边 + 4dp），
-        // 不再和汉堡 / 铅笔重叠 —— 之前「同一水平线」的摆法把设置项压在了汉堡上，
-        // 点按区域打架，也被理解成点击穿透
+        // v3.34.163：汉堡按钮本身进面板 —— 展开时顶栏原钮隐形让位（INVISIBLE 不回流布局），
+        // 面板最右的 btnMenuClose（汉堡图标）顶在原位，往左展开导入/统计/设置
         val menu = findViewById<View>(R.id.boxMenu)
-        findViewById<ImageButton>(R.id.btnMenu).setOnClickListener {
-            if (menu.visibility != View.VISIBLE) {
-                val menuBtn = it as View
-                val lb = IntArray(2); findViewById<View>(R.id.listRoot).getLocationOnScreen(lb)
-                val bb = IntArray(2); menuBtn.getLocationOnScreen(bb)
-                val gap = (4 * resources.displayMetrics.density).toInt()
-                menu.translationY = (bb[1] + menuBtn.height - lb[1] + gap).toFloat()
-            }
-            menu.visibility = if (menu.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-        }
-        fun goAndClose(cls: Class<*>) {
+        val menuBtn = findViewById<ImageButton>(R.id.btnMenu)
+        fun closeMenu() {
             menu.visibility = View.GONE
+            menuBtn.visibility = View.VISIBLE
+        }
+        menuBtn.setOnClickListener {
+            val lb = IntArray(2); findViewById<View>(R.id.listRoot).getLocationOnScreen(lb)
+            val bb = IntArray(2); menuBtn.getLocationOnScreen(bb)
+            // 面板竖直中心与汉堡按钮中心对齐：面板自带汉堡顶上去后严丝合缝
+            val halfPanel = (26 * resources.displayMetrics.density).toInt()
+            menu.translationY = (bb[1] + menuBtn.height / 2 - lb[1] - halfPanel).toFloat()
+            menuBtn.visibility = View.INVISIBLE
+            menu.visibility = View.VISIBLE
+        }
+        findViewById<View>(R.id.btnMenuClose).setOnClickListener { closeMenu() }
+        fun goAndClose(cls: Class<*>) {
+            closeMenu()
             startActivity(Intent(this, cls))
         }
         findViewById<View>(R.id.btnImport).setOnClickListener { goAndClose(ImportActivity::class.java) }
@@ -887,14 +891,25 @@ class MainActivity : BaseActivity() {
         findViewById<TextView>(R.id.tvSelectedCount).text =
             getString(R.string.history_selected_fmt, adapter.selectedIds.size)
         // v3.34.154：有选中就点亮全选钮 —— 底色变实心红、勾变白
+        // v3.34.164：静止态不再有粉底（用户嫌丑）—— 平时只有 borderless 涟漪 + 灰勾，
+        // 真选上了才亮红底白勾
         val has = adapter.selectedIds.isNotEmpty()
         val selectAll = findViewById<ImageButton>(R.id.btnSelectAll)
-        selectAll.setBackgroundResource(
-            if (has) R.drawable.bg_select_btn_on else R.drawable.bg_select_btn
-        )
-        selectAll.imageTintList = android.content.res.ColorStateList.valueOf(
-            getColor(if (has) R.color.accent_on else R.color.accent_on_container)
-        )
+        if (has) {
+            selectAll.setBackgroundResource(R.drawable.bg_select_btn_on)
+            selectAll.imageTintList = android.content.res.ColorStateList.valueOf(
+                getColor(R.color.accent_on)
+            )
+        } else {
+            val tv = android.util.TypedValue()
+            theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tv, true)
+            selectAll.setBackgroundResource(tv.resourceId)
+            selectAll.imageTintList = android.content.res.ColorStateList.valueOf(
+                com.google.android.material.color.MaterialColors.getColor(
+                    selectAll, com.google.android.material.R.attr.colorOnSurfaceVariant
+                )
+            )
+        }
     }
 
     private fun confirmDeleteSelected() {
