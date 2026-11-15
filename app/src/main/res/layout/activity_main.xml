@@ -7,8 +7,17 @@
     - 计划：房租这类「按日期重复」任务未来每一次的日期（到期那天才进「今天」）
     - 已完成：今天已经标记完成的
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- v3.34.165：外层套一层 FrameLayout —— 菜单面板悬浮在顶栏之上。触摸派发要求
+     落点在父容器边界内，面板原先放在 listRoot 里，悬出顶边的半截永远收不到触摸
+     （clipChildren 只管绘制、不管触摸）—— 这就是「点击穿透 / 展开后按了没反应」的根因。
+     面板改普通不透明浮层（要的就是无玻璃平板样式），提到外层后整块区域都在覆盖范围内 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipChildren="false">
+
+<LinearLayout
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -214,74 +223,6 @@
         </LinearLayout>
 
         <!--
-          汉堡菜单展开面板（v3.34.69）：默认收起，btnMenu 点开。
-          三项的 id 沿用旧顶栏按钮（btnImport/btnStats/btnSettings），监听逻辑不用改绑定名。
-        -->
-        <!-- v3.34.163：汉堡按钮本身进面板 —— 最右是 btnMenuClose（汉堡图标），展开时
-             顶在原按钮的位置上（marginEnd 8 + padding 4 ≈ 原按钮右缘 12dp），原按钮
-             隐藏让位，面板往左展开三项，哪个都不被遮。样式：无描边无阴影、底色同页面 -->
-        <eightbitlab.com.blurview.BlurView
-            android:id="@+id/boxMenu"
-            android:layout_width="wrap_content"
-            android:layout_height="52dp"
-            android:layout_gravity="top|end"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/bg_menu_panel_flat"
-            android:clickable="true"
-            android:focusable="true"
-            android:visibility="gone">
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="4dp"
-                android:paddingEnd="4dp">
-
-            <ImageButton
-                android:id="@+id/btnImport"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/btn_import"
-                android:padding="10dp"
-                android:src="@drawable/ic_import"
-                app:tint="?attr/colorOnSurface" />
-
-            <ImageButton
-                android:id="@+id/btnStats"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/btn_stats"
-                android:padding="10dp"
-                android:src="@drawable/ic_stats"
-                app:tint="?attr/colorOnSurface" />
-
-            <ImageButton
-                android:id="@+id/btnSettings"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/settings_title"
-                android:padding="10dp"
-                android:src="@drawable/ic_settings"
-                app:tint="?attr/colorOnSurface" />
-
-            <ImageButton
-                android:id="@+id/btnMenuClose"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/btn_menu"
-                android:padding="9dp"
-                android:src="@drawable/ic_menu"
-                app:tint="?attr/colorOnSurface" />
-            </LinearLayout>
-        </eightbitlab.com.blurview.BlurView>
-
-        <!--
           底部悬浮磨砂玻璃导航（v3.34.67）：BlurView 实时抓 listRoot 内容高斯模糊，
           真磨砂玻璃；描边走 foreground（bg_nav_pill_stroke），tint 走内层背景 glass_tint。
         -->
@@ -476,3 +417,76 @@
         </eightbitlab.com.blurview.BlurView>
     </FrameLayout>
 </LinearLayout>
+
+<!--
+  汉堡菜单展开面板（v3.34.69）：默认收起，btnMenu 点开。
+  三项的 id 沿用旧顶栏按钮（btnImport/btnStats/btnSettings），监听逻辑不用改绑定名。
+-->
+<!-- v3.34.163：汉堡按钮本身进面板 —— 最右是 btnMenuClose（汉堡图标），展开时
+     顶在原按钮的位置上（marginEnd 8 + padding 4 ≈ 原按钮右缘 12dp），原按钮
+     隐藏让位，面板往左展开三项，哪个都不被遮。样式：无描边无阴影、底色同页面 -->
+<!-- v3.34.165：挂在最外层 FrameLayout 上（marginTop 25dp = 汉堡中心 51dp − 面板半高
+     26dp，顶栏高度固定所以静态定位就准），整块面板都落在父容器边界内，触摸必达 -->
+<FrameLayout
+    android:id="@+id/boxMenu"
+    android:layout_width="wrap_content"
+    android:layout_height="52dp"
+    android:layout_gravity="top|end"
+    android:layout_marginTop="25dp"
+    android:layout_marginEnd="8dp"
+    android:background="@drawable/bg_menu_panel_flat"
+    android:clickable="true"
+    android:focusable="true"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp">
+
+    <ImageButton
+        android:id="@+id/btnImport"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/btn_import"
+        android:padding="10dp"
+        android:src="@drawable/ic_import"
+        app:tint="?attr/colorOnSurface" />
+
+    <ImageButton
+        android:id="@+id/btnStats"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/btn_stats"
+        android:padding="10dp"
+        android:src="@drawable/ic_stats"
+        app:tint="?attr/colorOnSurface" />
+
+    <ImageButton
+        android:id="@+id/btnSettings"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/settings_title"
+        android:padding="10dp"
+        android:src="@drawable/ic_settings"
+        app:tint="?attr/colorOnSurface" />
+
+    <ImageButton
+        android:id="@+id/btnMenuClose"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/btn_menu"
+        android:padding="9dp"
+        android:src="@drawable/ic_menu"
+        app:tint="?attr/colorOnSurface" />
+    </LinearLayout>
+</FrameLayout>
+
+</FrameLayout>

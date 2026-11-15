@@ -131,19 +131,11 @@ class MainActivity : BaseActivity() {
         // 汉堡菜单（v3.34.69）：点开 / 收起；点任意一项先收起再跳。
         // 三项的 id 沿用旧顶栏按钮（btnImport/btnStats/btnSettings），只是从图标钮变菜单行
         // v3.34.163：汉堡按钮本身进面板 —— 展开时顶栏原钮隐形让位（INVISIBLE 不回流布局），
-        // 面板最右的 btnMenuClose（汉堡图标）顶在原位，往左展开导入/统计/设置
+        // 面板最右的 btnMenuClose（汉堡图标）顶在原位，往左展开导入/统计/设置。
+        // v3.34.165：面板挂到最外层 FrameLayout 后位置静态固定，不再需要动态 translationY
         val menu = findViewById<View>(R.id.boxMenu)
         val menuBtn = findViewById<ImageButton>(R.id.btnMenu)
-        fun closeMenu() {
-            menu.visibility = View.GONE
-            menuBtn.visibility = View.VISIBLE
-        }
         menuBtn.setOnClickListener {
-            val lb = IntArray(2); findViewById<View>(R.id.listRoot).getLocationOnScreen(lb)
-            val bb = IntArray(2); menuBtn.getLocationOnScreen(bb)
-            // 面板竖直中心与汉堡按钮中心对齐：面板自带汉堡顶上去后严丝合缝
-            val halfPanel = (26 * resources.displayMetrics.density).toInt()
-            menu.translationY = (bb[1] + menuBtn.height / 2 - lb[1] - halfPanel).toFloat()
             menuBtn.visibility = View.INVISIBLE
             menu.visibility = View.VISIBLE
         }
@@ -188,15 +180,21 @@ class MainActivity : BaseActivity() {
             v.clipToOutline = true
         }
         setupGlass(findViewById(R.id.boxNav))
-        setupGlass(findViewById(R.id.boxMenu))
         setupGlass(findViewById(R.id.barHistoryActions))
+    }
+
+    // v3.34.165：收菜单提成员 —— switchTab 也要用（之前只收面板不还原顶栏按钮，
+    // 切页签时面板开着的话汉堡按钮会永远消失）
+    private fun closeMenu() {
+        findViewById<View>(R.id.boxMenu).visibility = View.GONE
+        findViewById<ImageButton>(R.id.btnMenu).visibility = View.VISIBLE
     }
 
     private fun switchTab(which: Int) {
         if (tab == which) return
         tab = which
         if (manageMode) setManage(false)   // 离开历史页顺手退出多选
-        findViewById<View>(R.id.boxMenu).visibility = View.GONE
+        closeMenu()
         renderTabs()
         loadTasks()
     }
