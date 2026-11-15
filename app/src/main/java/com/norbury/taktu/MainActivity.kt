@@ -869,8 +869,12 @@ class MainActivity : BaseActivity() {
         manageMode = on
         adapter.setManageMode(on)
         // v3.34.144：管理入口改图标，进多选后变成「完成」的对勾
-        findViewById<ImageButton>(R.id.btnManage).setImageResource(
-            if (on) R.drawable.ic_check else R.drawable.ic_edit
+        // v3.34.161：平时铅笔与汉堡同色（colorOnSurface），只有对勾态染红 —— 按状态切 tint
+        val btn = findViewById<ImageButton>(R.id.btnManage)
+        btn.setImageResource(if (on) R.drawable.ic_check else R.drawable.ic_edit)
+        btn.imageTintList = android.content.res.ColorStateList.valueOf(
+            if (on) ContextCompat.getColor(this, R.color.accent)
+            else com.google.android.material.color.MaterialColors.getColor(btn, com.google.android.material.R.attr.colorOnSurface)
         )
         renderManageBar()
     }

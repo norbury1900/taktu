@@ -44,17 +44,19 @@
         </LinearLayout>
 
         <!-- 历史页多选删除的管理入口（v3.34.144 文字改图标）：只在历史页出现，点它进 / 出多选 -->
-        <!-- v3.34.160：铅笔图形铺满视口、视觉比汉堡重，渲染再缩一档（padding 9→12dp，图标 24→18dp） -->
+        <!-- v3.34.161：铅笔压到 12dp（此前 157 已到 10dp，159 的「同比例」把它跳回 24dp 是回退）；
+             颜色与汉堡统一走 colorOnSurface —— 红色高亮是视觉显大的主因；
+             进多选时的对勾在代码里单独染红（setManage） -->
         <ImageButton
             android:id="@+id/btnManage"
             android:layout_width="42dp"
             android:layout_height="42dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/btn_manage"
-            android:padding="12dp"
+            android:padding="15dp"
             android:src="@drawable/ic_edit"
             android:visibility="gone"
-            app:tint="@color/accent" />
+            app:tint="?attr/colorOnSurface" />
 
         <!-- 汉堡菜单（v3.34.69）：导入 / 统计 / 设置 收进一个入口，点开展开面板 -->
         <ImageButton
@@ -225,6 +227,8 @@
             android:layout_gravity="top|end"
             android:layout_marginEnd="12dp"
             android:background="@drawable/bg_menu_panel"
+            android:clickable="true"
+            android:focusable="true"
             android:elevation="10dp"
             android:visibility="gone">
 
