@@ -121,12 +121,13 @@ class MainActivity : BaseActivity() {
         }
 
         // 历史页多选删除（v3.34.142）：管理入口在顶栏，操作条浮在导航上方
+        // v3.34.166：视觉反馈只留震动 —— 涟漪/水波纹全删（用户嫌方块阴影丑）
         adapter.onSelectionChanged = { renderManageBar() }
-        findViewById<ImageButton>(R.id.btnManage).setOnClickListener { setManage(!manageMode) }
+        findViewById<ImageButton>(R.id.btnManage).setOnClickListener { tickHaptic(); setManage(!manageMode) }
         findViewById<View>(R.id.btnSelectAll).setOnClickListener { tickHaptic(); adapter.selectAllVisible() }
         findViewById<View>(R.id.btnDeleteSelected).setOnClickListener { confirmDeleteSelected() }
 
-        findViewById<ImageButton>(R.id.btnNew).setOnClickListener { openEdit(-1L) }
+        findViewById<ImageButton>(R.id.btnNew).setOnClickListener { tickHaptic(); openEdit(-1L) }
 
         // 汉堡菜单（v3.34.69）：点开 / 收起；点任意一项先收起再跳。
         // 三项的 id 沿用旧顶栏按钮（btnImport/btnStats/btnSettings），只是从图标钮变菜单行
@@ -136,11 +137,13 @@ class MainActivity : BaseActivity() {
         val menu = findViewById<View>(R.id.boxMenu)
         val menuBtn = findViewById<ImageButton>(R.id.btnMenu)
         menuBtn.setOnClickListener {
+            tickHaptic()
             menuBtn.visibility = View.INVISIBLE
             menu.visibility = View.VISIBLE
         }
-        findViewById<View>(R.id.btnMenuClose).setOnClickListener { closeMenu() }
+        findViewById<View>(R.id.btnMenuClose).setOnClickListener { tickHaptic(); closeMenu() }
         fun goAndClose(cls: Class<*>) {
+            tickHaptic()
             closeMenu()
             startActivity(Intent(this, cls))
         }
@@ -899,9 +902,8 @@ class MainActivity : BaseActivity() {
                 getColor(R.color.accent_on)
             )
         } else {
-            val tv = android.util.TypedValue()
-            theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tv, true)
-            selectAll.setBackgroundResource(tv.resourceId)
+            // v3.34.166：静止态彻底无底色（涟漪也一并去掉，反馈只留震动）
+            selectAll.setBackgroundResource(android.R.color.transparent)
             selectAll.imageTintList = android.content.res.ColorStateList.valueOf(
                 com.google.android.material.color.MaterialColors.getColor(
                     selectAll, com.google.android.material.R.attr.colorOnSurfaceVariant
