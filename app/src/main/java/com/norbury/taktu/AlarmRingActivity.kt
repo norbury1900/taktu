@@ -86,23 +86,15 @@ class AlarmRingActivity : BaseActivity() {
             return
         }
 
-        // 两种阶段按钮语义不同：
-        //   催促阶段 = "我知道了"（只是去做的信号，不检查完成）
-        //   复查阶段 = "完成"（只完成正在响的这一条，不扫全天 —— v3.34.110）
+        // v3.34.169：主按钮统一「我知道了」，只消音不标记完成 ——
+        // 到截止时任务也可能没做完，按「完成任务」会假完成；
+        // 完成的唯一入口是清单勾选（多时刻逐时刻确认，勾正在响的那条还会顺手停铃）
         val doneBtn = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnDone)
         val snoozeBtn =
             findViewById<com.google.android.material.button.MaterialButton>(R.id.btnSnooze)
-        if (type == AlarmReceiver.TYPE_POST) {
-            doneBtn.text = getString(R.string.mark_done)
-            snoozeBtn.text = getString(R.string.ring_not_yet)
-        } else {
-            doneBtn.text = getString(R.string.ring_know)
-            snoozeBtn.text = getString(R.string.ring_snooze)
-        }
-
-        doneBtn.setOnClickListener {
-            if (type == AlarmReceiver.TYPE_POST) completeCurrent() else acknowledge()
-        }
+        doneBtn.text = getString(R.string.ring_know)
+        snoozeBtn.text = getString(R.string.ring_snooze)
+        doneBtn.setOnClickListener { acknowledge() }
         snoozeBtn.setOnClickListener { snooze() }
 
         loadAll()
@@ -204,29 +196,6 @@ class AlarmRingActivity : BaseActivity() {
         } else {
             nameTv.text = main.name
             descTv.text = describe(main)
-        }
-
-        // v3.34.167：主按钮语义升级 —— 催促阶段一旦到了/过了目标时刻，
-        // 「我知道了」会误导（按了像「没完成也过关」）。此时按钮改成「完成任务」，
-        // 点击 = 确认正在响的这一条（与复查阶段同路径）。没到点仍保持「我知道了」
-        val doneBtn = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnDone)
-        if (type != AlarmReceiver.TYPE_POST && main != null) {
-            val nowMin = Calendar.getInstance().let {
-                it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE)
-            }
-            val focus = TaskStatus.focusTime(
-                main, records[main.id]?.confirmedTimes ?: emptySet(), AppDatabase.todayKey(), nowMin
-            )
-            if (focus <= nowMin) {
-                doneBtn.text = getString(R.string.mark_done)
-                doneBtn.setOnClickListener { completeCurrent() }
-            } else {
-                // v3.34.168：催促铃响在截止前 —— 用户停在页面等到了截止点的话，
-                // 定时把按钮切到「完成任务」，不用退出重进
-                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                    if (!isFinishing && !isDestroyed) bind()
-                }, (focus - nowMin) * 60_000L)
-            }
         }
 
         renderList()
@@ -469,39 +438,8 @@ class AlarmRingActivity : BaseActivity() {
         finish()
     }
 
-    /**
-     * 「完成」按钮（复查阶段）：只完成**正在响的这一条**任务。
-     * 多时刻任务 = 确认它的所有时刻（v3.34.21 语义保留）。
-     * v3.34.110：不再把今天其他没到截止的任务一并确认（用户 2026-11-04 反馈不合理）。
-     */
-    private fun completeCurrent() {
-        tickHaptic()
-        val target = pending.firstOrNull { it.id == taskId }
-            ?: pending.firstOrNull { it.id in currentIds }
-            ?: return acknowledge()
-        CoroutineScope(Dispatchers.IO).launch {
-            completeAllTimes(target)
-            withContext(Dispatchers.Main) { acknowledge() }
-        }
-    }
-
-    /**
-     * 确认一条任务的**全部**时刻（响铃页「完成」按钮用）。
-     * 多时刻任务逐个确认完 → completed 才为真；单时刻任务等价于 [complete]。
-     */
-    private suspend fun completeAllTimes(t: Task): TaskRecord? {
-        if (!t.isMultiTime) return complete(t)
-        val dao = AppDatabase.get(this@AlarmRingActivity).taskDao()
-        val todayKey = AppDatabase.todayKey()
-        val total = t.timesOn(todayKey).size
-        return CheckIn.update(this@AlarmRingActivity, dao, t) { rec ->
-            var r = rec
-            for (idx in 0 until total) {
-                if (!t.timeConfirmed(r, idx)) r = r.confirmTime(idx, total)
-            }
-            r
-        }
-    }
+    // v3.34.169：completeCurrent / completeAllTimes 已删 —— 主按钮不再有「完成任务」，
+    // 响铃页唯一的完成入口是清单勾选（markOne → confirmOneTime / complete，逐时刻）
 
     /**
      * 确认一条任务；返回落库后的记录（没写记录时返回 null）。
