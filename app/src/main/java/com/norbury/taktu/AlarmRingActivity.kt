@@ -206,6 +206,23 @@ class AlarmRingActivity : BaseActivity() {
             descTv.text = describe(main)
         }
 
+        // v3.34.167：主按钮语义升级 —— 催促阶段一旦到了/过了目标时刻，
+        // 「我知道了」会误导（按了像「没完成也过关」）。此时按钮改成「完成任务」，
+        // 点击 = 确认正在响的这一条（与复查阶段同路径）。没到点仍保持「我知道了」
+        val doneBtn = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnDone)
+        if (type != AlarmReceiver.TYPE_POST && main != null) {
+            val nowMin = Calendar.getInstance().let {
+                it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE)
+            }
+            val focus = TaskStatus.focusTime(
+                main, records[main.id]?.confirmedTimes ?: emptySet(), AppDatabase.todayKey(), nowMin
+            )
+            if (focus <= nowMin) {
+                doneBtn.text = getString(R.string.mark_done)
+                doneBtn.setOnClickListener { completeCurrent() }
+            }
+        }
+
         renderList()
     }
 
@@ -365,6 +382,13 @@ class AlarmRingActivity : BaseActivity() {
         CoroutineScope(Dispatchers.IO).launch {
             val rec = if (t.isMultiTime) confirmOneTime(t) else complete(t)
             withContext(Dispatchers.Main) {
+                // v3.34.167：勾掉的就是正在响的这一条 → 直接取消响铃退出，
+                // 不必再按「我知道了」。多时刻剩的时刻到点自然会再响。
+                if (t.id == taskId) {
+                    RingService.stop(this@AlarmRingActivity)
+                    finish()
+                    return@withContext
+                }
                 if (rec != null) {
                     records = records + (t.id to rec)
                     if (t.isMultiTime) {
