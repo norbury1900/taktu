@@ -220,6 +220,12 @@ class AlarmRingActivity : BaseActivity() {
             if (focus <= nowMin) {
                 doneBtn.text = getString(R.string.mark_done)
                 doneBtn.setOnClickListener { completeCurrent() }
+            } else {
+                // v3.34.168：催促铃响在截止前 —— 用户停在页面等到了截止点的话，
+                // 定时把按钮切到「完成任务」，不用退出重进
+                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                    if (!isFinishing && !isDestroyed) bind()
+                }, (focus - nowMin) * 60_000L)
             }
         }
 
