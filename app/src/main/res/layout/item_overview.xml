@@ -16,12 +16,12 @@
     android:paddingEnd="20dp"
     android:paddingBottom="16dp">
 
-    <!-- 切片装饰（v3.34.171）：替代早/晚问候 —— 横条错位拼贴的红色视觉 -->
+    <!-- v3.34.173：红旗飘飘装饰（替换切片拼贴） -->
     <View
         android:id="@+id/ovArt"
         android:layout_width="match_parent"
         android:layout_height="92dp"
-        android:background="@drawable/bg_overview_slices" />
+        android:background="@drawable/bg_overview_flag" />
 
     <!-- v3.34.172：切片下缘是毛边，文字间距拉开到 26dp，避免贴着切边显挤 -->
     <TextView
