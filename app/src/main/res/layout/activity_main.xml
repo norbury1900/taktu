@@ -25,13 +25,14 @@
     android:clipChildren="false">
 
     <!-- 顶栏（v3.34.73 回归页面流：不再悬浮压列表，菜单钮与下方内容有明确分界） -->
-    <!-- v3.34.170：不透明底色 + elevation —— 之前透明无层级，滑动时卡片视觉上会盖住
-         标题和汉堡；抬高后绘制顺序上永远压在最前，与列表之间有干净的视觉分界 -->
+    <!-- v3.34.170：抬高绘制层级，避免滑动内容视觉上盖住标题/汉堡；
+         v3.34.174：elevation 的投影让顶栏看起来浮起来、和页面断开（用户反馈）——
+         改用 translationZ，只抬层级不投影；底色本与页面同色，视觉整块 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/app_bg"
-        android:elevation="8dp"
+        android:translationZ="8dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="24dp"
