@@ -17,10 +17,11 @@
     android:paddingBottom="16dp">
 
     <!-- v3.34.176：用户提供的 RED WAVE 几何海报，纸张背景已抠成透明，红卡当底 -->
+    <!-- v3.34.178：图片升到 250dp 成为卡片主体，文字/进度/开关收紧，只占底部一条 -->
     <ImageView
         android:id="@+id/ovArt"
         android:layout_width="match_parent"
-        android:layout_height="170dp"
+        android:layout_height="250dp"
         android:importantForAccessibility="no"
         android:scaleType="fitCenter"
         android:src="@drawable/red_wave" />
@@ -29,17 +30,17 @@
         android:id="@+id/tvOverviewSub"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="18dp"
+        android:layout_marginTop="14dp"
         android:lineSpacingMultiplier="1.35"
         android:textColor="@color/overview_sub"
-        android:textSize="14sp" />
+        android:textSize="13sp" />
 
     <!-- 完成度细条（v3.34.87）：圆角轨道 + 圆角填充，fill/spacer 权重由代码分配 -->
     <LinearLayout
         android:id="@+id/ovTrack"
         android:layout_width="match_parent"
         android:layout_height="4dp"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="10dp"
         android:background="@drawable/bg_bar"
         android:backgroundTint="@color/overview_track"
         android:orientation="horizontal">
@@ -59,11 +60,11 @@
             android:layout_weight="1" />
     </LinearLayout>
 
-    <!-- 外部控制开关：不用再进设置页 -->
+    <!-- 外部控制开关（v3.34.178 精简）：12sp 小字 + 缩至 80% 的开关，只做一行 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="8dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -73,11 +74,14 @@
             android:layout_weight="1"
             android:text="@string/control_title"
             android:textColor="@color/overview_sub"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/ovControl"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:minHeight="32dp"
+            android:scaleX="0.8"
+            android:scaleY="0.8" />
     </LinearLayout>
 </LinearLayout>
