@@ -16,19 +16,20 @@
     android:paddingEnd="20dp"
     android:paddingBottom="16dp">
 
-    <!-- v3.34.173：红旗飘飘装饰（替换切片拼贴） -->
-    <View
+    <!-- v3.34.176：用户提供的 RED WAVE 几何海报，纸张背景已抠成透明，红卡当底 -->
+    <ImageView
         android:id="@+id/ovArt"
         android:layout_width="match_parent"
-        android:layout_height="92dp"
-        android:background="@drawable/bg_overview_flag" />
+        android:layout_height="170dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/red_wave" />
 
-    <!-- v3.34.172：切片下缘是毛边，文字间距拉开到 26dp，避免贴着切边显挤 -->
     <TextView
         android:id="@+id/tvOverviewSub"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="26dp"
+        android:layout_marginTop="18dp"
         android:lineSpacingMultiplier="1.35"
         android:textColor="@color/overview_sub"
         android:textSize="14sp" />
