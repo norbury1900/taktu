@@ -8,42 +8,42 @@
 
     <item android:left="40dp" android:top="0dp" android:bottom="85dp">
         <shape android:shape="rectangle">
-            <solid android:color="#1FFFFFFF" />
+            <solid android:color="#29FFFFFF" />
             <corners android:radius="2dp" />
         </shape>
     </item>
 
     <item android:right="26dp" android:top="13dp" android:bottom="72dp">
         <shape android:shape="rectangle">
-            <solid android:color="#0DFFFFFF" />
+            <solid android:color="#14FFFFFF" />
             <corners android:radius="2dp" />
         </shape>
     </item>
 
     <item android:left="18dp" android:right="6dp" android:top="26dp" android:bottom="59dp">
         <shape android:shape="rectangle">
-            <solid android:color="#17FFFFFF" />
+            <solid android:color="#24FFFFFF" />
             <corners android:radius="2dp" />
         </shape>
     </item>
 
     <item android:right="44dp" android:top="39dp" android:bottom="46dp">
         <shape android:shape="rectangle">
-            <solid android:color="#0AFFFFFF" />
+            <solid android:color="#12FFFFFF" />
             <corners android:radius="2dp" />
         </shape>
     </item>
 
     <item android:left="52dp" android:right="14dp" android:top="52dp" android:bottom="33dp">
         <shape android:shape="rectangle">
-            <solid android:color="#1AFFFFFF" />
+            <solid android:color="#2BFFFFFF" />
             <corners android:radius="2dp" />
         </shape>
     </item>
 
     <item android:left="8dp" android:top="65dp" android:bottom="20dp">
         <shape android:shape="rectangle">
-            <solid android:color="#10FFFFFF" />
+            <solid android:color="#1CFFFFFF" />
             <corners android:radius="2dp" />
         </shape>
     </item>
