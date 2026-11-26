@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  今日概览卡的飘旗装饰（v3.34.173）：红旗飘飘 —— 波浪边的旗面 + 三道半透明
-  折痕高光，画在红卡渐变上。纯矢量，无图片资源。
+  今日概览卡的红色几何装饰（v3.34.175，参照用户提供的 RED WAVE GEOMETRIC STUDY 海报）：
+  奶油波浪弧 + 五颗金星 + 天安门三层剪影 + 金色斜块，全部扁平几何色块。
+  纯矢量手绘，无图片资源。
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="350dp"
@@ -9,45 +10,69 @@
     android:viewportWidth="350"
     android:viewportHeight="92">
 
-    <!-- 旗面：上下边双段波浪，右侧收边 -->
+    <!-- 背景大圆拱：奶油 15% 的薄色块，压出层次 -->
     <path
-        android:pathData="M12,26 C60,10 110,38 175,24 C240,10 290,32 338,18 L338,72 C290,86 240,60 175,74 C110,88 60,62 12,76 Z">
-        <aapt:attr xmlns:aapt="http://schemas.android.com/aapt" name="android:fillColor">
-            <gradient
-                android:startX="12" android:startY="24"
-                android:endX="338" android:endY="74"
-                android:type="linear">
-                <item android:offset="0" android:color="#FFE85345" />
-                <item android:offset="1" android:color="#FFD0342A" />
-            </gradient>
-        </aapt:attr>
-    </path>
+        android:pathData="M85,92 A85,85 0 0,1 255,92 Z"
+        android:fillColor="#24FAF6EF" />
 
-    <!-- 折痕高光：顺着波浪走向的三道浅色弧线 -->
+    <!-- 深红弧带 -->
     <path
-        android:pathData="M96,22 C106,40 96,58 102,80"
-        android:strokeColor="#38FFFFFF"
-        android:strokeWidth="6"
-        android:strokeLineCap="round"
-        android:fillColor="@android:color/transparent" />
-    <path
-        android:pathData="M176,20 C186,38 174,58 182,78"
-        android:strokeColor="#2AFFFFFF"
-        android:strokeWidth="8"
-        android:strokeLineCap="round"
-        android:fillColor="@android:color/transparent" />
-    <path
-        android:pathData="M258,20 C268,38 258,56 264,76"
-        android:strokeColor="#38FFFFFF"
-        android:strokeWidth="6"
-        android:strokeLineCap="round"
+        android:pathData="M55,92 A100,100 0 0,1 275,92"
+        android:strokeColor="#40000000"
+        android:strokeWidth="12"
         android:fillColor="@android:color/transparent" />
 
-    <!-- 旗面底缘的一道暗折，压出前后层叠的立体感 -->
+    <!-- 底部奶油波浪 -->
     <path
-        android:pathData="M12,70 C110,84 240,56 338,66"
-        android:strokeColor="#33400000"
-        android:strokeWidth="5"
-        android:strokeLineCap="round"
-        android:fillColor="@android:color/transparent" />
+        android:pathData="M0,92 C60,74 120,92 180,82 C240,72 300,88 350,78 L350,92 Z"
+        android:fillColor="#40F6EDDC" />
+
+    <!-- 五颗金星：一大四小，排成旗面弧线 -->
+    <path
+        android:pathData="M50,17 L53.8,27.2 L64.6,27.6 L56.2,34.2 L59.2,44.6 L50,38.4 L40.8,44.6 L43.8,34.2 L35.4,27.6 L46.2,27.2 Z"
+        android:fillColor="#F2C14E" />
+    <path
+        android:pathData="M82,18 L84.2,24.2 L90.6,24.4 L85.6,28.4 L87.4,34.6 L82,30.8 L76.6,34.6 L78.4,28.4 L73.4,24.4 L79.8,24.2 Z"
+        android:fillColor="#F2C14E" />
+    <path
+        android:pathData="M94,30 L96.2,36.2 L102.6,36.4 L97.6,40.4 L99.4,46.6 L94,42.8 L88.6,46.6 L90.4,40.4 L85.4,36.4 L91.8,36.2 Z"
+        android:fillColor="#F2C14E" />
+    <path
+        android:pathData="M94,44 L96.2,50.2 L102.6,50.4 L97.6,54.4 L99.4,60.6 L94,56.8 L88.6,60.6 L90.4,54.4 L85.4,50.4 L91.8,50.2 Z"
+        android:fillColor="#F2C14E" />
+    <path
+        android:pathData="M82,54 L84.2,60.2 L90.6,60.4 L85.6,64.4 L87.4,70.6 L82,66.8 L76.6,70.6 L78.4,64.4 L73.4,60.4 L79.8,60.2 Z"
+        android:fillColor="#F2C14E" />
+
+    <!-- 天安门剪影：三层台身 + 檐（金色）+ 门下两个拱洞 -->
+    <path
+        android:pathData="M160,66 H240 V84 H160 Z"
+        android:fillColor="#F6EDDC" />
+    <path
+        android:pathData="M148,66 L252,66 L240,54 L160,54 Z"
+        android:fillColor="#E0A94F" />
+    <path
+        android:pathData="M166,54 L234,54 L224,44 L176,44 Z"
+        android:fillColor="#E0A94F" />
+    <path
+        android:pathData="M186,44 H214 V36 H186 Z"
+        android:fillColor="#F6EDDC" />
+    <path
+        android:pathData="M180,36 L220,36 L210,29 L190,29 Z"
+        android:fillColor="#E0A94F" />
+    <path
+        android:pathData="M180,84 V76 A6,6 0 0,1 192,76 V84 Z"
+        android:fillColor="#8E1D1B" />
+    <path
+        android:pathData="M208,84 V76 A6,6 0 0,1 220,76 V84 Z"
+        android:fillColor="#8E1D1B" />
+
+    <!-- 右侧金色斜块 + 奶油薄片（海报右上的几何切割） -->
+    <path
+        android:pathData="M298,2 L346,2 L346,48 Z"
+        android:fillColor="#F2C14E"
+        android:fillAlpha="0.85" />
+    <path
+        android:pathData="M286,92 L350,58 L350,92 Z"
+        android:fillColor="#33F6EDDC" />
 </vector>
