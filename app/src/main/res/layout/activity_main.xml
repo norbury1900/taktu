@@ -25,14 +25,11 @@
     android:clipChildren="false">
 
     <!-- 顶栏（v3.34.73 回归页面流：不再悬浮压列表，菜单钮与下方内容有明确分界） -->
-    <!-- v3.34.170：抬高绘制层级，避免滑动内容视觉上盖住标题/汉堡；
-         v3.34.174：elevation 的投影让顶栏看起来浮起来、和页面断开（用户反馈）——
-         改用 translationZ，只抬层级不投影；底色本与页面同色，视觉整块 -->
+    <!-- v3.34.177：去掉一切背景/层级/投影 —— translationZ 同样会投影（Z=elevation+translationZ），
+         之前的「阴影 + 颜色不像一块」就是这么来的。顶栏保持透明，和页面同底 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/app_bg"
-        android:translationZ="8dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="24dp"
