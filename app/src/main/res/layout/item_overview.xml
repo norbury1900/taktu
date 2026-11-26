@@ -16,20 +16,18 @@
     android:paddingEnd="20dp"
     android:paddingBottom="16dp">
 
-    <!-- 问候行（v3.34.80：卡片内汉堡移除，汉堡统一回顶栏右上） -->
-    <TextView
-        android:id="@+id/tvOverviewHi"
+    <!-- 切片装饰（v3.34.171）：替代早/晚问候 —— 横条错位拼贴的红色视觉 -->
+    <View
+        android:id="@+id/ovArt"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textColor="@color/accent_on"
-        android:textSize="26sp"
-        android:textStyle="bold" />
+        android:layout_height="92dp"
+        android:background="@drawable/bg_overview_slices" />
 
     <TextView
         android:id="@+id/tvOverviewSub"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="16dp"
         android:lineSpacingMultiplier="1.35"
         android:textColor="@color/overview_sub"
         android:textSize="14sp" />

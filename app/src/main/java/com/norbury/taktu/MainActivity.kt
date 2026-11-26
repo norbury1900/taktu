@@ -420,15 +420,11 @@ class MainActivity : BaseActivity() {
                         }
                         val doneCnt = triggered.count { doneToday[it.id] == true }
                         val total = triggered.size
-                        val hi = when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
-                            in 0..11 -> "早上好"
-                            in 12..17 -> "下午好"
-                            else -> "晚上好"
-                        }
                         val sub = if (total == 0) getString(R.string.overview_free)
                         else getString(R.string.overview_fmt, total, doneCnt, total - doneCnt)
+                        // v3.34.171：早/晚问候删除，顶部换成切片装饰（bg_overview_slices）
                         TaskAdapter.Row.Overview(
-                            hi, sub, if (total == 0) 0f else doneCnt.toFloat() / total
+                            sub, if (total == 0) 0f else doneCnt.toFloat() / total
                         )
                     } else {
                         null
@@ -1057,11 +1053,10 @@ class TaskAdapter(
         data class Hint(val text: String) : Row()
 
         /**
-         * 今日概览卡（v3.34.69，参考稿 dashboard 的 greeting 区）：
-         * 问候 + 今日完成情况，红色渐变底压住整页玻璃的单调。
+         * 今日概览卡（v3.34.69）：今日完成情况，红色渐变底压住整页玻璃的单调。
+         * v3.34.171：问候语移除，顶部为切片装饰（布局里是静态层）。
          */
         data class Overview(
-            val hi: String,
             val sub: String,
             val progress: Float
         ) : Row()
@@ -1307,7 +1302,6 @@ class TaskAdapter(
     }
 
     class OverviewVH(v: View) : RecyclerView.ViewHolder(v) {
-        val hi: TextView = v.findViewById(R.id.tvOverviewHi)
         val sub: TextView = v.findViewById(R.id.tvOverviewSub)
         val fill: View = v.findViewById(R.id.ovFill)
         val spacer: View = v.findViewById(R.id.ovSpacer)
@@ -1398,7 +1392,6 @@ class TaskAdapter(
             is Row.Timeline -> bindTimeline(holder as TimelineVH, row)
             is Row.Hint -> (holder as HintVH).text.text = row.text
             is Row.Overview -> (holder as OverviewVH).let { h ->
-                h.hi.text = row.hi
                 h.sub.text = row.sub
                 // 完成度条：fill/spacer 按 完成数占比 分 weight（都是 LinearLayout 直属子级）。
                 // 就地改 weight 不会触发重新测量，绑定时条会停在旧值 —— 统计页同 bug 在
