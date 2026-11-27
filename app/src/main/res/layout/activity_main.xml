@@ -14,15 +14,13 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:clipChildren="false">
+    android:layout_height="match_parent">
 
 <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@drawable/bg_window"
-    android:clipChildren="false">
+    android:background="@drawable/bg_window">
 
     <!-- 顶栏（v3.34.73 回归页面流：不再悬浮压列表，菜单钮与下方内容有明确分界） -->
     <!-- v3.34.177：去掉一切背景/层级/投影 —— translationZ 同样会投影（Z=elevation+translationZ），
@@ -168,13 +166,13 @@
     </com.google.android.material.card.MaterialCardView>
 
     <!-- 列表 + 悬浮导航（导航浮在列表上，列表底部留 108dp 避让；listRoot = 磨砂取景根） -->
-    <!-- v3.34.159：clipChildren=false —— boxMenu 用 translationY 贴到汉堡按钮正下方，越出 listRoot 顶边不被裁掉 -->
+    <!-- v3.34.179：裁剪恢复默认 —— 之前为已废弃的 translationY 菜单锚定开的 clipChildren=false
+         让滚动卡片能画出列表顶边、盖到顶栏标题上；面板现在静态挂在最外层、完全在边界内，不再需要 -->
     <FrameLayout
         android:id="@+id/listRoot"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipChildren="false">
+        android:layout_weight="1">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvTasks"
