@@ -61,6 +61,8 @@ class MainActivity : BaseActivity() {
 
     /** 分组折叠状态（跨启动记忆） */
     private val collapsedTags = HashSet<String>()
+    /** v3.34.180:当前「今天」页的概览卡，toggleGroup 重组列表时带回，否则折叠分组会把概览卡吞掉 */
+    private var lastOverview: TaskAdapter.Row.Overview? = null
 
     /** 最近一次加载的任务列表，折叠/展开时免查库直接重组 */
     private var latestTasks: List<Task> = emptyList()
@@ -425,8 +427,9 @@ class MainActivity : BaseActivity() {
                         // v3.34.171：早/晚问候删除，顶部换成切片装饰（bg_overview_slices）
                         TaskAdapter.Row.Overview(
                             sub, if (total == 0) 0f else doneCnt.toFloat() / total
-                        )
+                        ).also { lastOverview = it }
                     } else {
+                        lastOverview = null
                         null
                     }
                     adapter.submit(
@@ -742,7 +745,11 @@ class MainActivity : BaseActivity() {
         // 不然一折叠分组，已完成的历史任务就变回「已过期」（2026-10-22 同 bug 第二现场）
         val doneForTab = if (tab == TAB_HISTORY) historyDone else doneToday
         val list = TaskListBuilder.build(tab, latestTasks, doneToday, today, dow, historyDone)
-        adapter.submit(list, doneForTab, collapsedTags, history = tab == TAB_HISTORY)
+        adapter.submit(
+            list, doneForTab, collapsedTags,
+            history = tab == TAB_HISTORY,
+            overview = if (tab == TAB_TODAY) lastOverview else null
+        )
     }
 
     /**

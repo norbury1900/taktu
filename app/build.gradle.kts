@@ -12,8 +12,8 @@ android {
         applicationId = "com.norbury.taktu"
         minSdk = 26          // 动态取色需要 Android 8+，但核心动态色彩自 Android 12 起
         targetSdk = 35       // 小米 15 运行 Android 15
-        versionCode = 274
-        versionName = "3.34.179"
+        versionCode = 275
+        versionName = "3.34.180"
     }
 
     buildTypes {
