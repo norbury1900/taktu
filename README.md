@@ -15,55 +15,17 @@
   <a href="./README.zh-CN.md">简体中文</a>
 </p>
 
-> An Android reminder app where desktop AI schedules tasks straight into your phone — **it doesn't ring unless you really didn't do it**.
+> An Android reminder app where desktop AI schedules tasks straight into your phone.
 
 Every other reminder app makes you type tasks in one by one. Taktu hands that step to AI: Claude Code, WorkBuddy, or any HTTP-capable tool on your PC can read the conversation, local data, and research results, turn them into tasks, and push them into the phone — you tap once on the preview to confirm. Manual entry still works, but it's the fallback.
 
-The ringing logic is inverted too: a normal alarm fires regardless of whether you did the thing. Taktu **checks first — done, it stays silent; not done, it rings** — then re-checks later. It's an "execution" reminder, not a "logging" tracker: the goal is getting things actually done, not leaving a completion record.
+Reminder logic: at the scheduled time Taktu checks whether you actually did the task — done, it stays silent; not done, it rings — then re-checks later.
 
 Example: after planning your day with an AI, it pushes "Hanging leg raises × 60, deadline 20:00, prompt 30 min early, re-check 2 h later" straight into the phone. At 19:30 Taktu checks — done, silence; not done, it rings. At 22:00 it re-checks and rings again if still undone.
 
-## Why Taktu
+## AI integration
 
-**1. Check-up reminders — it doesn't take your word for it**
-Regular to-do apps let you tap a checkbox and call it done. Taktu works the other way
-around: it comes to verify at the scheduled time, rings only if the task is undone,
-then re-checks later. Prompt → deadline → re-check — built for workouts, habit tracking
-and bills where not doing them has real consequences.
-
-**2. It rings when it must — four layers of protection**
-Exact alarms (`setAlarmClock`) + foreground service + battery-whitelist onboarding +
-Xiaomi system clock/calendar as a fallback. Alarms are scheduled 30 days ahead.
-Lock-screen full-screen ring page; vibration still works in silent mode.
-
-**3. It knows statutory holidays**
-Holiday handling follows the official Chinese public-holiday calendar: no reminders on
-days off that fall on weekdays, and reminders do fire on makeup workdays that fall on
-weekends. Rest-day deadlines can differ from workday ones, with prompt/re-check times
-derived automatically.
-
-**4. Fully local, zero networking**
-Tasks and check-in records live in an on-device SQLite database — no upload, no
-analytics SDK, no ads, no account. Open source; audit it yourself.
-
-**5. AI schedules your tasks for you**
-Opt-in LAN HTTP API (off by default, token-authenticated) plus a fault-tolerant JSON
-batch import — see "AI integration" below. Nothing ever passes through a cloud.
-
-**6. Built for long-term use**
-Five tabs (Today / Plan / Done / All / History); the plan tab is a flippable month
-calendar; statistics include streaks, completion rates and trends; a home-screen widget
-shows today's timeline with one-tap check-in.
-
-**7. Details done properly**
-Tasks group by tag with collapsible headers; set-based progress snaps to whole sets
-(60 reps ÷ 10 per set = 6 cells, never 3.7); Zhuque Fangsong serif type throughout;
-Material 3 light/dark themes; the ring screen's button only acknowledges — completion
-can only be recorded by actually checking in.
-
-## AI integration (the fundamental difference)
-
-Taktu ships a LAN HTTP API designed for AI agents — **Claude Code, WorkBuddy, anything that can send HTTP**. Say it in a conversation and the agent pushes the task into your phone: this is what sets it apart from every other reminder app.
+Taktu ships a LAN HTTP API designed for AI agents — Claude Code, WorkBuddy, anything that can send HTTP. Say it in a conversation and the agent pushes the task into your phone.
 
 1. Enable "External control" in Settings (off by default; the page shows the LAN address and the `X-Token`)
 2. Point your agent at the API — read, push, edit, delete:
@@ -93,6 +55,9 @@ Typical flows: after discussing a training plan, say "schedule these" and the ta
 ## Core features
 
 - **Prompt + re-check two-stage reminders**: the prompt says "go do it", the re-check verifies the result. The task only counts as done when both pass silently
+- **Reliable ringing**: exact alarms + foreground service + battery-whitelist onboarding, alarms scheduled 30 days ahead; lock-screen full-screen ring page, vibration in silent mode
+- **Tag grouping**: collapsible headers; set-based progress snaps to whole sets (60 reps ÷ 10 per set = 6 cells)
+- **Zhuque Fangsong serif type throughout, Material 3 light/dark themes**
 - **Multi-time tasks**: several fixed moments per day (e.g. water at 11:25 / 17:25), reminded and confirmed per moment; all moments confirmed = day complete. Interval loops also supported (every 90 minutes)
 - **Per-moment offsets**: each moment can have its own start/deadline offsets
 - **Checklists and sets**: one moment, several things to do → item checklist; workouts count by set (60 reps ÷ 10 per set = 6 cells)
