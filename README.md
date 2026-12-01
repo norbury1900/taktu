@@ -1,88 +1,44 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/taktu-logo-dark.svg">
-    <img src="./docs/assets/taktu-logo.svg" alt="Taktu logo" width="480">
-  </picture>
-</p>
-<p align="center">
-  <a href="https://github.com/norbury1900/taktu/stargazers"><img src="https://img.shields.io/github/stars/norbury1900/taktu?logo=github&label=stars" alt="GitHub stars"></a>
-  <a href="https://github.com/norbury1900/taktu/releases"><img src="https://img.shields.io/github/v/release/norbury1900/taktu" alt="release"></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/github/license/norbury1900/taktu" alt="license"></a>
-  <a href="./README.md"><img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 8.0+"></a>
-</p>
-<p align="center">
-  <a href="./README.md">English</a> |
-  <a href="./README.zh-CN.md">简体中文</a>
-</p>
+# Taktu（任务提醒）
 
-> An Android reminder app that your PC-side AI fills with tasks — and it stays silent unless you really haven't done them.
+> 一个「到点不响，除非你真的没做」的安卓任务提醒 App。
 
-Other reminder apps make you type every task by hand. Taktu hands that step to your AI: Claude Code, WorkBuddy, or anything that can send HTTP reads your conversations, local data and research results on the computer, and schedules the to-dos straight into the app — you just confirm once on the phone. Manual entry still works, but it's the fallback.
+以「单杠抬腿 60 次」为例：截止 20:00，催促提前 30 分钟，复查延后 2 小时。
+App 会在 **19:30** 先来查岗 —— 做了就一声不响，没做才响铃；**22:00** 再查一次，
+还没做就再响一次。可以设成每天重复。
 
-The logic at ring time is inverted too: a regular alarm fires no matter what. Taktu **first checks whether you've actually done the task — done, silence; not done, it rings**, then re-checks later. It is an *execution* reminder, not a *logging* habit tracker — the goal is getting things actually done.
+## 为什么是 Taktu
 
-Example: after planning your day with an AI, it reads your calendar and research, and pushes "Hanging leg raises × 60, deadline 20:00, prompt 30 minutes early, re-check 2 hours later" into the app. At 19:30 Taktu checks — done, silence; not done, it rings. At 22:00 it re-checks, and rings again if you still haven't.
+**1. 查岗式提醒，不信你自己汇报**
+普通待办软件是「你说了算」：点一下就算完成。Taktu 反过来 —— 到点先来查，
+没做才响铃，之后还复查一次。催促 → 截止 → 复查三段式，适合锻炼、打卡、
+缴费这类「不做会真的有后果」的事。
 
-## Works with AI agents
+**2. 到点必响，四重防护**
+精确闹钟（`setAlarmClock`）+ 前台服务 + 电池白名单引导 + 小米系统闹钟 / 日历
+兜底联动，闹钟排期一次排满 30 天。锁屏时全屏弹出响铃页，静音模式保底震动。
 
-Taktu exposes a LAN HTTP interface designed for AI coding agents — **Claude Code, WorkBuddy, or anything that can call HTTP**. This is what sets it apart from every other reminder app: your agent turns the conversation into real, ringing tasks.
+**3. 认得法定节假日**
+按国务院公布的放假安排判定：放假的工作日不提醒，调休补班的周末照常提醒。
+休息日还可以单独设一个截止时间，催促 / 复查自动跟着倒推。
 
-1. Enable "External control" in the app's Settings page (off by default; the page shows the LAN address and the `X-Token`)
-2. Point your agent at the interface — it can read tasks, push new ones, edit, delete:
+**4. 纯本地，零联网**
+任务和打卡记录全在本机 SQLite，不上传、无统计 SDK、无广告、无账号。
+代码开源，可自行审计。
 
-```bash
-# Let the agent read the current plan
-curl -s -H "X-Token: $TOKEN" http://<phone-ip>:8931/tasks
+**5. AI 可以直接帮你安排任务**
+局域网 HTTP 接口（默认关闭、token 鉴权）+ 容错的 JSON 批量导入 ——
+把训练计划丢给 AI 生成 JSON，一键灌进手机。数据不经过任何云端。
 
-# Push a plan extracted from the conversation (any format tolerance)
-curl -s -X POST -H "X-Token: $TOKEN" -H "Content-Type: application/json" \
-     --data-binary @plan.json http://<phone-ip>:8931/import
-```
+**6. 为长期使用设计**
+今天 / 计划 / 已完成 / 全部 / 历史五个页签，计划页是可翻月的日历；
+统计页有连续打卡、完成率与趋势；桌面小组件显示当日时间轴，直接打卡。
 
-3. Nothing lands in the database until **you confirm it on the phone** — the agent proposes, you decide.
+**7. 认真做过的细节**
+任务按标签分组可折叠；每组次数的进度条天然吸附整数组（60 次 / 每组 10 次 =
+6 格，不会记成 3.7 组）；朱雀仿宋全局字体；Material 3 深浅双主题；
+响铃页按钮只「知道了」不记完成，完成只能靠真的打卡。
 
-Typical flows: "把这些加进我的训练计划" mid-conversation and the plan is on your phone before you unlock it; weekly review where the agent reads the past week's records and rebalances the schedule. Full endpoint reference in `util/ControlServer.kt`.
-
-## Requirements
-
-| Item | Requirement |
-| --- | --- |
-| OS | **Android 8.0 or later** (minSdk 26) |
-| Tested device | **Xiaomi 15 (HyperOS 2 / Android 15)** — the only device tested so far |
-| Other devices | Should work, but ROM-level background policies vary widely; not verified |
-| Storage | APK ~10 MB; all data stays on device |
-
-## Features
-
-- **Prompt + re-check two-stage reminders**: the prompt only tells you to start; the re-check verifies the result. Both stages stay silent once the task is done
-- **Multi-time tasks**: several fixed times per day (e.g. drink water at 11:25 / 17:25), each confirmed separately; the day counts as complete only when all times are confirmed. Also supports interval loops (every 90 minutes)
-- **Per-time reminder offsets**: each time can have its own start/deadline window
-- **Checklists and sets**: a list of sub-items for one time slot; workout tasks tracked in sets (60 reps / 10 per set = 6 slots)
-- **Statutory holidays and makeup workdays**: "weekday" tasks follow the official Chinese public holiday calendar — holidays are silent, makeup workdays still remind; separate deadlines for rest days
-- **Weekly / date-based / lunar repeats**: bill-type tasks repeat every N months; recurring tasks without an end date never expire
-- **Quiet windows**: silence specified time ranges on specified dates
-- **Statistics**: current streak, longest streak, completion rate, 30-day trend bars
-- **Home-screen widget**: mini timeline of today's tasks with one-tap check-in
-- **Xiaomi integration**: tasks can be written to the system clock and calendar, so a system alarm still fires even if the app is killed
-- **Batch import / export**: fault-tolerant JSON parsing (field aliases, Chinese/English forms); export round-trips with import
-- **External control (off by default)**: LAN HTTP interface for PC-side AI tools; every write requires manual confirmation on the phone
-- **Auto cleanup**: expired tasks and records are kept for 30 days, then purged weekly
-- **Fully local**: data lives only in on-device SQLite — no network, no analytics SDK, no ads
-
-## Install
-
-Download `TaskAlarm-v<version>-debug.apk` from [Releases](../../releases) (Android 8.0+).
-
-After installing, **you must finish the permission setup first**, or alarms may be late or silent. The in-app "Environment Check" page shows every item with a red/green light — tap a red light to jump to the system setting:
-
-| Permission | Why it's required |
-| --- | --- |
-| Exact alarms | Off by default on Android 12+; without it reminders may be delayed or silent |
-| Notifications | Without it you see nothing when ringing |
-| Ring notification channel | Keep it at "Urgent" so ringing uses the alarm volume even in silent mode |
-| Full-screen on lock | Shows the ring screen over the lock screen (separate grant on Android 14+) |
-| Calendar read/write | Only needed for the Xiaomi calendar integration |
-| Background / battery whitelist | Without it the system may kill the process and alarms won't fire |
+---
 
 On Chinese ROMs (Xiaomi / Huawei / OPPO / vivo etc.) also enable autostart, lock the app in Recents, and remove battery restrictions. The Environment Check page shows your device model and per-item status.
 
