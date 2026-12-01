@@ -1,46 +1,59 @@
-# Taktu（任务提醒）
+# Taktu — Task Alarm
 
-> 一个「到点不响，除非你真的没做」的安卓任务提醒 App。
+> An Android reminder app that **doesn't ring unless you really didn't do it**.
 
-以「单杠抬腿 60 次」为例：截止 20:00，催促提前 30 分钟，复查延后 2 小时。
-App 会在 **19:30** 先来查岗 —— 做了就一声不响，没做才响铃；**22:00** 再查一次，
-还没做就再响一次。可以设成每天重复。
+Example: "Hanging leg raises × 60", deadline 20:00, prompt 30 minutes early, re-check 2 hours later.
+At **19:30** Taktu comes to check — done, it stays silent; not done, it rings.
+At **22:00** it checks again and rings once more if the task is still undone. Repeat daily if you like.
 
-## 为什么是 Taktu
+## Why Taktu
 
-**1. 查岗式提醒，不信你自己汇报**
-普通待办软件是「你说了算」：点一下就算完成。Taktu 反过来 —— 到点先来查，
-没做才响铃，之后还复查一次。催促 → 截止 → 复查三段式，适合锻炼、打卡、
-缴费这类「不做会真的有后果」的事。
+**1. Check-up reminders — it doesn't take your word for it**
+Regular to-do apps let you tap a checkbox and call it done. Taktu works the other way
+around: it comes to verify at the scheduled time, rings only if the task is undone,
+then re-checks later. Prompt → deadline → re-check — built for workouts, habit tracking
+and bills where not doing them has real consequences.
 
-**2. 到点必响，四重防护**
-精确闹钟（`setAlarmClock`）+ 前台服务 + 电池白名单引导 + 小米系统闹钟 / 日历
-兜底联动，闹钟排期一次排满 30 天。锁屏时全屏弹出响铃页，静音模式保底震动。
+**2. It rings when it must — four layers of protection**
+Exact alarms (`setAlarmClock`) + foreground service + battery-whitelist onboarding +
+Xiaomi system clock/calendar as a fallback. Alarms are scheduled 30 days ahead.
+Lock-screen full-screen ring page; vibration still works in silent mode.
 
-**3. 认得法定节假日**
-按国务院公布的放假安排判定：放假的工作日不提醒，调休补班的周末照常提醒。
-休息日还可以单独设一个截止时间，催促 / 复查自动跟着倒推。
+**3. It knows statutory holidays**
+Holiday handling follows the official Chinese public-holiday calendar: no reminders on
+days off that fall on weekdays, and reminders do fire on makeup workdays that fall on
+weekends. Rest-day deadlines can differ from workday ones, with prompt/re-check times
+derived automatically.
 
-**4. 纯本地，零联网**
-任务和打卡记录全在本机 SQLite，不上传、无统计 SDK、无广告、无账号。
-代码开源，可自行审计。
+**4. Fully local, zero networking**
+Tasks and check-in records live in an on-device SQLite database — no upload, no
+analytics SDK, no ads, no account. Open source; audit it yourself.
 
-**5. AI 可以直接帮你安排任务**
-局域网 HTTP 接口（默认关闭、token 鉴权）+ 容错的 JSON 批量导入 ——
-把训练计划丢给 AI 生成 JSON，一键灌进手机。数据不经过任何云端。
+**5. AI can schedule your tasks for you**
+Opt-in LAN HTTP API (off by default, token-authenticated) plus a fault-tolerant JSON
+batch import — hand a training plan to an AI, get JSON, pour it into the phone in one
+go. Nothing ever passes through a cloud.
 
-**6. 为长期使用设计**
-今天 / 计划 / 已完成 / 全部 / 历史五个页签，计划页是可翻月的日历；
-统计页有连续打卡、完成率与趋势；桌面小组件显示当日时间轴，直接打卡。
+**6. Built for long-term use**
+Five tabs (Today / Plan / Done / All / History); the plan tab is a flippable month
+calendar; statistics include streaks, completion rates and trends; a home-screen widget
+shows today's timeline with one-tap check-in.
 
-**7. 认真做过的细节**
-任务按标签分组可折叠；每组次数的进度条天然吸附整数组（60 次 / 每组 10 次 =
-6 格，不会记成 3.7 组）；朱雀仿宋全局字体；Material 3 深浅双主题；
-响铃页按钮只「知道了」不记完成，完成只能靠真的打卡。
+**7. Details done properly**
+Tasks group by tag with collapsible headers; set-based progress snaps to whole sets
+(60 reps ÷ 10 per set = 6 cells, never 3.7); Zhuque Fangsong serif type throughout;
+Material 3 light/dark themes; the ring screen's button only acknowledges — completion
+can only be recorded by actually checking in.
 
----
+## Getting started
 
-On Chinese ROMs (Xiaomi / Huawei / OPPO / vivo etc.) also enable autostart, lock the app in Recents, and remove battery restrictions. The Environment Check page shows your device model and per-item status.
+1. Install the APK (Android 8.0+), then open **Environment Check** in settings and clear
+   every red item: exact alarms, notifications, lock-screen full-screen intent, battery
+   optimization.
+2. On Chinese ROMs (Xiaomi / Huawei / OPPO / vivo etc.) also enable autostart, lock the
+   app in Recents, and remove battery restrictions.
+3. Xiaomi users: link a task to the system clock/calendar so a stock alarm still rings
+   even if the OS kills the app.
 
 ## Usage notes
 
@@ -97,7 +110,7 @@ Everything stays on the device: no network access, no upload, no analytics SDK, 
 JDK 17 + Android SDK (platform 35):
 
 ```bash
-cd TaskAlarm
+cd Taktu
 ./gradlew.bat assembleDebug testDebugUnitTest
 ```
 
@@ -106,12 +119,11 @@ Output lands in `app/build/outputs/apk/debug/`.
 ## Project layout (key files)
 
 ```
-app/src/main/java/com/norbury/taskalarm/
+app/src/main/java/com/norbury/taktu/
 ├── MainActivity.kt            Home task list
 ├── TaskEditActivity.kt        Task editor
 ├── ImportActivity.kt          Batch import / export
 ├── AlarmRingActivity.kt       Full-screen ring activity
-├── RingTaskActivity.kt        Per-task check-in from the ring screen
 ├── StatsActivity.kt           Statistics
 ├── SettingsActivity.kt        Environment check
 ├── data/                      Room DB, task entity, pure functions (status, lists, retention)
