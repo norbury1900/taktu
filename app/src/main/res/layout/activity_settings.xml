@@ -116,6 +116,7 @@
                         style="@style/Chip"
                         android:text="@string/theme_system" />
                 </LinearLayout>
+
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

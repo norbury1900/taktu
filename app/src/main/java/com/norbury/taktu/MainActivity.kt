@@ -38,6 +38,8 @@ import com.norbury.taktu.data.Task
 import com.norbury.taktu.data.TaskListBuilder
 import com.norbury.taktu.data.TaskRecord
 import com.norbury.taktu.data.TaskStatus
+import com.norbury.taktu.data.TodayDistribution
+import com.norbury.taktu.data.OverviewHeat
 import com.norbury.taktu.sheet.ConfirmSheet
 import com.norbury.taktu.sheet.MonthSheet
 import com.norbury.taktu.util.MiLinkBridge
@@ -63,6 +65,8 @@ class MainActivity : BaseActivity() {
     private val collapsedTags = HashSet<String>()
     /** v3.34.180:当前「今天」页的概览卡，toggleGroup 重组列表时带回，否则折叠分组会把概览卡吞掉 */
     private var lastOverview: TaskAdapter.Row.Overview? = null
+    private var overviewClock: kotlinx.coroutines.Job? = null
+    private var taskLoad: kotlinx.coroutines.Job? = null
 
     /** 最近一次加载的任务列表，折叠/展开时免查库直接重组 */
     private var latestTasks: List<Task> = emptyList()
@@ -295,6 +299,25 @@ class MainActivity : BaseActivity() {
         TaktuApp.resetDailyDone(this)
         loadTasks()
         AlarmScheduler.rescheduleAll(this)
+        overviewClock = lifecycleScope.launch {
+            var day = AppDatabase.todayKey()
+            while (true) {
+                kotlinx.coroutines.delay(60_000L - System.currentTimeMillis() % 60_000L)
+                val today = AppDatabase.todayKey()
+                if (today != day) {
+                    day = today
+                    loadTasks()
+                } else if (tab == TAB_TODAY) {
+                    adapter.refreshOverview()
+                }
+            }
+        }
+    }
+
+    /** 页面不可见时停止更新图表时钟。 */
+    override fun onPause() {
+        overviewClock?.cancel()
+        super.onPause()
     }
 
     private fun askNotificationIfNeeded() {
@@ -327,12 +350,18 @@ class MainActivity : BaseActivity() {
     }
 
     private fun loadTasks() {
-        lifecycleScope.launch {
+        taskLoad?.cancel()
+        taskLoad = lifecycleScope.launch {
             val dao = AppDatabase.get(this@MainActivity).taskDao()
             val tasks = withContext(Dispatchers.IO) { dao.getAll() }
             val today = AppDatabase.todayKey()
-            val records = withContext(Dispatchers.IO) {
-                dao.getRecordsOfDate(today)
+            val needHeat = tab == TAB_TODAY
+            val (records, heat) = withContext(Dispatchers.IO) {
+                if (needHeat) {
+                    val day = java.time.LocalDate.parse(today)
+                    val history = dao.getRecordsSince(OverviewHeat.start(day).toString())
+                    history.filter { it.dateKey == today } to OverviewHeat.counts(day, tasks, history)
+                } else dao.getRecordsOfDate(today) to emptyList<Int>()
             }
             doneToday.clear()
             // 多时刻任务（v3.34.21）：「完成」必须是**全部时刻都确认过**，
@@ -410,23 +439,10 @@ class MainActivity : BaseActivity() {
                     // 历史任务的完成记录在**原定日**不在今天，传 doneToday 会让
                     // 历史页里已完成的任务全部错显「已过期」（用户 2026-10-22 实测）
                     val doneForTab = if (tab == TAB_HISTORY) historyDone else doneToday
-                    // 今日概览（v3.34.69，参考稿 dashboard 的 greeting 区）：
-                    // 问候 + 日期 + 完成度，红色渐变卡压住整页玻璃；只在「今天」页出
-                    // v3.34.76 修口径：分母 = 今天该触发的任务全集，完成数从**同一集合**
-                    // 里数。旧写法 doneToday.count{it.value} 会把账期提前交、当天遗留
-                    // 记录这些「不在今天口径里」的完成也数进分子 —— 分子分母不同源，
-                    // 进度条会失真。现在 triggered 严格二分成 list(未完成)+doneCnt。
                     val overview = if (tab == TAB_TODAY) {
-                        val triggered = latestTasks.filter {
-                            RepeatRule.shouldTriggerTask(it, today, dow)
-                        }
-                        val doneCnt = triggered.count { doneToday[it.id] == true }
-                        val total = triggered.size
-                        val sub = if (total == 0) getString(R.string.overview_free)
-                        else getString(R.string.overview_fmt, total, doneCnt, total - doneCnt)
-                        // v3.34.171：早/晚问候删除，顶部换成切片装饰（bg_overview_slices）
                         TaskAdapter.Row.Overview(
-                            sub, if (total == 0) 0f else doneCnt.toFloat() / total
+                            TodayDistribution.from(latestTasks, records.associateBy { it.taskId }, today, dow),
+                            heat
                         ).also { lastOverview = it }
                     } else {
                         lastOverview = null
@@ -1059,17 +1075,15 @@ class TaskAdapter(
         /** 计划页空态兜底（这天没有安排 / 任务都在同一时刻） */
         data class Hint(val text: String) : Row()
 
-        /**
-         * 今日概览卡（v3.34.69）：今日完成情况，红色渐变底压住整页玻璃的单调。
-         * v3.34.171：问候语移除，顶部为切片装饰（布局里是静态层）。
-         */
-        data class Overview(
-            val sub: String,
-            val progress: Float
-        ) : Row()
+        data class Overview(val distribution: TodayDistribution, val heat: List<Int>) : Row()
     }
 
     private var rows: List<Row> = emptyList()
+
+    /** 只重绑概览，不因分钟变化重新查库或刷新任务列表。 */
+    fun refreshOverview() {
+        if (rows.firstOrNull() is Row.Overview) notifyItemChanged(0)
+    }
     private var doneField: Map<Long, Boolean> = emptyMap()
 
     /** 月历翻页适配器（月历行全列表只有一个，跨复用共享） */
@@ -1310,10 +1324,9 @@ class TaskAdapter(
 
     class OverviewVH(v: View) : RecyclerView.ViewHolder(v) {
         val sub: TextView = v.findViewById(R.id.tvOverviewSub)
-        val fill: View = v.findViewById(R.id.ovFill)
-        val spacer: View = v.findViewById(R.id.ovSpacer)
-        val control: com.google.android.material.materialswitch.MaterialSwitch =
-            v.findViewById(R.id.ovControl)
+        val track: LinearLayout = v.findViewById(R.id.ovTrack)
+        val heat: com.norbury.taktu.util.HeatmapView = v.findViewById(R.id.overviewHeat)
+        val control: android.widget.ToggleButton = v.findViewById(R.id.ovControl)
     }
 
     class HintVH(v: View) : RecyclerView.ViewHolder(v) {
@@ -1399,18 +1412,21 @@ class TaskAdapter(
             is Row.Timeline -> bindTimeline(holder as TimelineVH, row)
             is Row.Hint -> (holder as HintVH).text.text = row.text
             is Row.Overview -> (holder as OverviewVH).let { h ->
-                h.sub.text = row.sub
-                // 完成度条：fill/spacer 按 完成数占比 分 weight（都是 LinearLayout 直属子级）。
-                // 就地改 weight 不会触发重新测量，绑定时条会停在旧值 —— 统计页同 bug 在
-                // v3.34.86 已修，这里也得走 layoutParams setter（用户 2026-11-06 实测条不满）
-                val p = row.progress.coerceIn(0f, 1f)
-                (h.fill.layoutParams as LinearLayout.LayoutParams).let {
-                    it.weight = p
-                    h.fill.layoutParams = it
+                h.heat.setData(row.heat)
+                val data = row.distribution
+                val due = Calendar.getInstance().let {
+                    data.dueAt(it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE))
                 }
-                (h.spacer.layoutParams as LinearLayout.LayoutParams).let {
-                    it.weight = 1f - p
-                    h.spacer.layoutParams = it
+                val later = data.pendingMinutes.size - due
+                val empty = data.done == 0 && data.pendingMinutes.isEmpty()
+                h.sub.text = if (empty) h.itemView.context.getString(R.string.overview_free)
+                    else h.itemView.context.getString(R.string.overview_fmt, data.done, due, later)
+                h.track.visibility = if (empty) View.GONE else View.VISIBLE
+                listOf(data.done, due, later).forEachIndexed { index, count ->
+                    val segment = h.track.getChildAt(index)
+                    val params = segment.layoutParams as LinearLayout.LayoutParams
+                    params.weight = count.toFloat()
+                    segment.layoutParams = params
                 }
                 // 外部控制开关：与设置页同一套 Prefs + 前台服务
                 val ctx = h.itemView.context
@@ -1418,6 +1434,7 @@ class TaskAdapter(
                 h.control.isChecked = Prefs.controlEnabled(ctx)
                 h.control.setOnCheckedChangeListener { _, checked ->
                     if (checked == Prefs.controlEnabled(ctx)) return@setOnCheckedChangeListener
+                    h.control.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                     Prefs.setControlEnabled(ctx, checked)
                     if (checked) ControlService.start(ctx) else ControlService.stop(ctx)
                 }

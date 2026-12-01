@@ -102,8 +102,8 @@
     <string name="tab_done">已完成</string>
     <string name="tab_all">全部</string>
     <string name="tab_history">历史</string>
-    <string name="all_hint">只列还没到期的任务；已完成 / 已过期的一次性任务在「历史」</string>
-    <string name="history_hint">已完成 / 已过期的一次性任务，按原定日期保留约一个月，超期不再显示</string>
+    <string name="all_hint">已完成或过期的一次性任务在「历史」</string>
+    <string name="history_hint">一次性任务自原定日期起保留约一个月</string>
     <!-- 历史页多选删除（v3.34.142） -->
     <string name="btn_manage">管理</string>
     <string name="btn_manage_done">完成</string>
@@ -130,8 +130,10 @@
     <string name="history_empty_desc">已完成或已过期的一次性任务会在这里留一个月</string>
     <!-- 汉堡菜单 + 今日概览卡（v3.34.69） -->
     <string name="btn_menu">菜单</string>
-    <string name="overview_fmt">今天 %1$d 项任务 · 已完成 %2$d · 还剩 %3$d</string>
+    <string name="overview_fmt">已完成 %1$d · 到点未做 %2$d · 稍后 %3$d</string>
     <string name="overview_free">今天没有安排，好好休息</string>
+    <string name="overview_heat_title">近 26 周</string>
+    <string name="overview_heat_desc">近 26 周有 %1$d 天完成了任务</string>
     <string name="status_expired">已过期</string>
     <string name="cal_prev">上个月</string>
     <string name="cal_next">下个月</string>
@@ -288,8 +290,6 @@
     <string name="post_sheet_title">截止时间</string>
     <string name="widget_title">今天待办</string>
     <string name="widget_desc">迷你时间轴：今天的任务时刻与当前时间线，可一键打卡</string>
-    <string name="widget_today_label">今天</string>
-    <string name="widget_remaining_fmt">%2$s · 还剩 %1$d 件</string>
     <string name="widget_done_fmt">完成 · %1$s</string>
     <string name="widget_header_fmt">今天 · %1$d 个待办</string>
     <string name="widget_empty">今天没有待办，好好休息</string>

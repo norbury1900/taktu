@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  今日概览卡（v3.34.69，参考稿 dashboard 屏的 greeting 区）：
-  红色渐变底压住整页玻璃的「单调」，问候 + 日期 + 今日任务完成度 + 细进度条。
-  只出现在「今天」页签的第一个位置（MainActivity 在 submit 时塞进 rows）。
--->
+<!-- 历史热力图与今日状态分开呈现，米白色阶适配红卡。 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -12,76 +8,67 @@
     android:background="@drawable/bg_overview"
     android:orientation="vertical"
     android:paddingStart="20dp"
-    android:paddingTop="26dp"
+    android:paddingTop="16dp"
     android:paddingEnd="20dp"
     android:paddingBottom="16dp">
 
-    <!-- v3.34.176：用户提供的 RED WAVE 几何海报，纸张背景已抠成透明，红卡当底 -->
-    <!-- v3.34.178：图片升到 250dp 成为卡片主体，文字/进度/开关收紧，只占底部一条 -->
-    <ImageView
-        android:id="@+id/ovArt"
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/overview_heat_title"
+        android:textColor="@color/accent_on"
+        android:textSize="13sp" />
+
+    <com.norbury.taktu.util.HeatmapView
+        android:id="@+id/overviewHeat"
         android:layout_width="match_parent"
-        android:layout_height="250dp"
-        android:importantForAccessibility="no"
-        android:scaleType="fitCenter"
-        android:src="@drawable/red_wave" />
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" />
 
     <TextView
         android:id="@+id/tvOverviewSub"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="14dp"
-        android:lineSpacingMultiplier="1.35"
-        android:textColor="@color/overview_sub"
+        android:textColor="@color/accent_on"
         android:textSize="13sp" />
 
-    <!-- 完成度细条（v3.34.87）：圆角轨道 + 圆角填充，fill/spacer 权重由代码分配 -->
-    <LinearLayout
-        android:id="@+id/ovTrack"
-        android:layout_width="match_parent"
-        android:layout_height="4dp"
-        android:layout_marginTop="10dp"
-        android:background="@drawable/bg_bar"
-        android:backgroundTint="@color/overview_track"
-        android:orientation="horizontal">
-
-        <View
-            android:id="@+id/ovFill"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="0"
-            android:background="@drawable/bg_bar"
-            android:backgroundTint="@color/accent_on" />
-
-        <View
-            android:id="@+id/ovSpacer"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1" />
-    </LinearLayout>
-
-    <!-- 外部控制开关（v3.34.178 精简）：12sp 小字 + 缩至 80% 的开关，只做一行 -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="center_vertical"
+        android:layout_height="48dp"
+        android:gravity="end|center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        <LinearLayout
+            android:id="@+id/ovTrack"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="4dp"
             android:layout_weight="1"
-            android:text="@string/control_title"
-            android:textColor="@color/overview_sub"
-            android:textSize="12sp" />
+            android:importantForAccessibility="noHideDescendants"
+            android:clipToOutline="true"
+            android:background="@drawable/bg_bar"
+            android:backgroundTint="@color/overview_track"
+            android:orientation="horizontal">
 
-        <com.google.android.material.materialswitch.MaterialSwitch
+            <View android:layout_width="0dp" android:layout_height="match_parent"
+                android:background="@color/accent_on" />
+            <View android:layout_width="0dp" android:layout_height="match_parent"
+                android:background="@color/overview_sub" />
+            <View android:layout_width="0dp" android:layout_height="match_parent" />
+        </LinearLayout>
+
+        <ToggleButton
             android:id="@+id/ovControl"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="32dp"
-            android:scaleX="0.8"
-            android:scaleY="0.8" />
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
+            android:background="@null"
+            android:stateListAnimator="@null"
+            android:drawableStart="@drawable/ic_link"
+            android:drawableTint="@color/overview_control_ink"
+            android:textOn=""
+            android:textOff=""
+            android:contentDescription="@string/control_title"
+            android:tooltipText="@string/control_title" />
     </LinearLayout>
 </LinearLayout>

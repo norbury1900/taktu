@@ -262,38 +262,6 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- 热力图（v3.34.72，GitHub 风格）：近 26 周每天的完成度，红色深浅；
-                 v3.34.76 背板按用户要求改纯白（标签/空格色同步换白底可读的灰） -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="20dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp"
-                app:cardBackgroundColor="#FFFFFFFF">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="近 26 周"
-                        android:textSize="12.5sp"
-                        android:textColor="#FF6B6B6B" />
-
-                    <com.norbury.taktu.util.HeatmapView
-                        android:id="@+id/heatmap"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
             <!--
               用普通 LinearLayout 逐行 addView，不用 RecyclerView：
               RecyclerView 套在 ScrollView 里、数据又是异步到的，测量过的行数不会随数据补上，

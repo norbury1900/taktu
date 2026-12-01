@@ -1,13 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 小部件深色玻璃底（v3.34.181 不透明度对齐浅色版 F2/D9/C6 —— 半透明版压在亮壁纸上会透底，米白字看不清）：
-     系统深色时由 TodayWidget 经 RemoteViews.setInt("setBackgroundResource") 切换，
-     布局里不直接引用。真模糊 RemoteViews 无 API，只能透色 + 渐变 + 亮边模拟 -->
+<!-- 深色小组件用实黑底，亮色壁纸也不会透过来。 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <gradient
-        android:angle="270"
-        android:startColor="#F2262119"
-        android:centerColor="#D9221E1B"
-        android:endColor="#C61C1917" />
+    <solid android:color="#FF000000" />
     <corners android:radius="18dp" />
     <stroke android:width="1dp" android:color="#26FFFFFF" />
 </shape>

@@ -16,7 +16,7 @@ import com.norbury.taktu.data.layout
  * RemoteViews 不允许自定义 View（连 <View> 都「Class not allowed to be inflated」，
  * v3.34.41 logcat 实锤），且 **XML 里的 fontFamily 到了启动器进程会被吞掉**
  * （v3.34.44 实测表头/胶囊不生效）——所以 v3.34.45 起整卡全部画进位图：
- * 表头、分隔线、时间轴、完成胶囊、空态，字体统一朱雀仿宋。
+ * 时间轴、完成胶囊、空态，字体统一朱雀仿宋。
  * 胶囊的点击由布局里一块透明 TextView 盖在固定位置实现（见 widget_today.xml）。
  *
  * 纯绘制：布局算法在 data/WidgetTimeline.layout（有单测），这里只管落画笔。
@@ -33,8 +33,6 @@ object TimelineRenderer {
     private const val TEXT_SUB = 10.5f
     private const val ROW_H = 30f
 
-    /** 整卡分区：表头（标题+右侧信息+分隔线）占顶部，完成胶囊占右下角 */
-    private const val HEADER_H = 34f
     private const val PILL_H = 30f
     private const val PILL_W = 132f
     private const val PILL_GAP = 4f
@@ -50,7 +48,6 @@ object TimelineRenderer {
         widthDp: Float,
         heightDp: Float,
         dark: Boolean,
-        headerRight: String,
         emptyText: String?,
         pillText: String?,
     ): Bitmap {
@@ -74,28 +71,20 @@ object TimelineRenderer {
         val pillText2 = context.getColor(if (dark) R.color.widget_dark_pill_text else R.color.widget_pill_text)
         val serif = ResourcesCompat.getFont(context, R.font.zhuque_fangsong)
 
-        fun label(sizeDp: Float, color: Int, bold: Boolean = false, alignRight: Boolean = false) =
+        fun label(sizeDp: Float, color: Int, alignRight: Boolean = false) =
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 typeface = serif
                 textSize = sizeDp
                 this.color = color
-                isFakeBoldText = bold
                 textAlign = if (alignRight) Paint.Align.RIGHT else Paint.Align.LEFT
             }
 
         val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = 1f }
 
-        // ---- 表头：今天 | 时间 · 还剩 N 件，下方细分隔线（RemoteViews 白名单里
-        //      没有 <View>，分隔线本来就是画的；v3.34.45 连字一起进位图）----
-        c.drawText(context.getString(R.string.widget_today_label), 6f, 22f, label(15f, text, bold = true))
-        c.drawText(headerRight, widthDp - 6f, 21f, label(12f, accent, alignRight = true))
-        line.color = stroke
-        c.drawLine(6f, HEADER_H - 6f, widthDp - 6f, HEADER_H - 6f, line)
-
         // ---- 时间轴区 ----
-        val regionTop = HEADER_H + 2f
+        val regionTop = 6f
         val pillZone = if (pillText != null) PILL_H + PILL_GAP else 0f
-        val rowsH = (heightDp - regionTop - pillZone - 2f).coerceAtLeast(40f)
+        val rowsH = (heightDp - 2 * regionTop - pillZone).coerceAtLeast(40f)
         val tl = layout(model, rowsH)
 
         c.save()

@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
 /**
  * 桌面小部件：「迷你时间轴」（v3.34.42，Demo_3 落地）。
  * 竖脊线串起今天各时刻任务（已完成的灰化），陶土色「现在」线横穿，
- * 右上角报「还剩 N 件」，底部胶囊一键完成下一件。
+ * 底部胶囊一键完成下一件。
  *
  * 渲染：RemoteViews 白名单装不下自定义 View，时间轴整幅画进位图挂 ImageView
  * （见 [TimelineRenderer]）；数据/布局算法在 data/WidgetTimeline（有单测）。
@@ -140,18 +140,10 @@ class TodayWidget : AppWidgetProvider() {
                             .coerceAtLeast(100).toFloat()
 
                         val rv = RemoteViews(context.packageName, R.layout.widget_today).apply {
-                            setInt(R.id.widgetRoot, "setBackgroundResource",
+                            setImageViewResource(R.id.widgetBackdrop,
                                 if (dark) R.drawable.bg_widget_dark else R.drawable.bg_widget)
                             setOnClickPendingIntent(R.id.widgetTimeline, openAppPendingIntent(context))
 
-                            // 表头右侧：当前时间 · 还剩 N 件（整卡进位图，v3.34.45）
-                            val nowCal = java.util.Calendar.getInstance()
-                            val nowText = com.norbury.taktu.data.Task.formatMin(
-                                nowCal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + nowCal.get(java.util.Calendar.MINUTE)
-                            )
-                            val headerRight = context.getString(
-                                R.string.widget_remaining_fmt, model.total - model.doneCount, nowText
-                            )
                             // 空态文案：全做完 → 今日事毕；本来就没有任务 → 好好休息
                             val emptyText =
                                 if (model.entries.isEmpty())
@@ -165,7 +157,7 @@ class TodayWidget : AppWidgetProvider() {
                                 R.id.widgetTimeline,
                                 TimelineRenderer.render(
                                     context, model, wDp - 0f, hDp - 0f, dark,
-                                    headerRight, emptyText, pillText
+                                    emptyText, pillText
                                 )
                             )
                             if (pillText != null) {

@@ -139,29 +139,6 @@ class StatsActivity : BaseActivity() {
                 ovPct / 100f
             )
 
-            // ── 热力图（v3.34.72，GitHub 风格）：近 26 周每天的完成件数 ──
-            // v3.34.142 改：深度按「当天完成了几件」走。原来按完成度比例（0..1），
-            // 天花板就是 1，做 1 件和做 6 件一样红，看不出差别（用户 2026-11-14）
-            val recordsByDay = allRecords.groupBy { it.dateKey }
-            val heat = HashMap<String, Float>()
-            for (i in 181 downTo 0) {
-                val key = AppDatabase.keyDaysAgo(i)
-                val cal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -i) }
-                val dowH = cal.get(Calendar.DAY_OF_WEEK)
-                var due = 0
-                var done = 0
-                tasks.forEach { t ->
-                    if (RepeatRule.shouldTriggerTask(t, key, dowH)) {
-                        due++
-                        if (recordsByDay[key]?.any { it.taskId == t.id && it.completed } == true) {
-                            done++
-                        }
-                    }
-                }
-                if (due > 0) heat[key] = done.toFloat()
-            }
-            findViewById<com.norbury.taktu.util.HeatmapView>(R.id.heatmap).setData(heat)
-
             // 只在真有「还没到可统计阶段」的任务时才提示，平时不占地方
             val withData = rows.count { StreakCalculator.hasData(it.second) }
             val notStarted = tasks.size - withData
