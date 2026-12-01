@@ -196,7 +196,7 @@ app/src/main/java/com/norbury/taktu/
 
 ## 支持作者
 
-如果 Taktu 帮你省掉过几次漏掉的事，欢迎请作者喝杯奶茶：[爱发电](https://afdian.com/a/norbury)。Taktu 会一直免费下去，赞助只用于支持开发。
+如果 Taktu 帮你省掉过几次漏掉的事，欢迎请作者喝杯奶茶：[爱发电](https://ifdian.net/a/norbury)。Taktu 会一直免费下去，赞助只用于支持开发。
 
 ## License
 

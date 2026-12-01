@@ -211,7 +211,7 @@ app/src/main/java/com/norbury/taktu/
 
 ## Support
 
-If Taktu saves you some missed reminders, a small donation is appreciated: [Afdian / 爱发电](https://afdian.com/a/norbury). Taktu is and stays fully free — donations only fund development.
+If Taktu saves you some missed reminders, a small donation is appreciated: [Afdian / 爱发电](https://ifdian.net/a/norbury). Taktu is and stays fully free — donations only fund development.
 
 ## License
 
